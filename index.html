@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FinanFlow — Controle Financeiro Pessoal</title>
+
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -22,1594 +24,1894 @@
       },
     };
   </script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Chart.js (carregamento seguro) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+
+  <!-- Firebase Compat SDK (não bloqueante) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+
+  <style>
+    /* Classes exclusivas para modais (não sobrescreve utilitários responsivos do Tailwind) */
+    .modal-backdrop {
+      display: none;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    /* Barra de rolagem discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 transition-colors duration-200">
-  <!-- Container Principal -->
-  <div class="min-h-screen flex flex-col md:flex-row">
-    
-    <!-- Sidebar Desktop -->
-    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
-      <!-- Logo -->
-      <div class="flex items-center justify-between px-6 h-16 border-b border-slate-200 dark:border-slate-800">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 transition-colors duration-200 overflow-x-hidden">
+
+  <div class="min-h-screen flex flex-col md:flex-row w-full">
+
+    <!-- Overlay escuro para gaveta lateral no mobile -->
+    <div id="mobileSidebarOverlay" data-action="close-mobile-sidebar" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 md:hidden"></div>
+
+    <!-- ==================== SIDEBAR (FIXA NO DESKTOP / GAVETA NO MOBILE) ==================== -->
+    <aside id="appSidebar" class="fixed inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+      <!-- Logo & Tema -->
+      <div class="flex items-center justify-between px-5 h-16 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div>
-            <span class="font-bold text-lg tracking-tight">FinanFlow</span>
-          </div>
+          <span class="font-bold text-lg tracking-tight">FinanFlow</span>
         </div>
-        <button id="themeToggleDesktop" title="Alternar tema" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
+        <div class="flex items-center gap-1">
+          <button type="button" data-action="toggle-theme" title="Alternar tema Claro/Escuro" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+          <button type="button" data-action="close-mobile-sidebar" title="Fechar menu" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
+            ✕
+          </button>
+        </div>
       </div>
 
-      <!-- Menu de Navegação -->
-      <nav class="flex-1 px-4 py-6 space-y-1.5">
-        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <!-- Navegação Lateral -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button type="button" data-action="switch-tab" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Visão Geral
+          <span>Visão Geral</span>
         </button>
-        <button data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <button type="button" data-action="switch-tab" data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-          Lançamentos
+          <span>Lançamentos</span>
         </button>
-        <button data-tab="categories" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <button type="button" data-action="switch-tab" data-tab="categories" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-          Categorias
+          <span>Categorias</span>
         </button>
-        <button data-tab="investments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <button type="button" data-action="switch-tab" data-tab="investments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-          Investimentos
+          <span>Investimentos</span>
         </button>
       </nav>
 
-      <!-- Rodapé Sidebar: Status e Backup -->
+      <!-- Rodapé da Sidebar (Status, Backup e Utilidades) -->
       <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-        <div id="saveStatusDesktop" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <div id="saveStatusDesktop" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span>Salvo localmente</span>
         </div>
+
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="exportBackup()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors" title="Exportar Backup JSON">
+          <button type="button" data-action="export-backup" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition-colors cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Exportar
+            <span>Exportar</span>
           </button>
-          <button onclick="triggerImport()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors" title="Importar Backup JSON">
+          <button type="button" data-action="trigger-import" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition-colors cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            Importar
+            <span>Importar</span>
           </button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden" />
         </div>
-        <div class="flex items-center justify-between pt-1">
-          <button onclick="loadDemoData()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">Carregar exemplo</button>
-          <button onclick="confirmClearAll()" class="text-xs text-rose-600 dark:text-rose-400 hover:underline">Limpar tudo</button>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <button type="button" data-action="load-demo" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer">Carregar exemplo</button>
+          <button type="button" data-action="confirm-clear" class="text-rose-600 dark:text-rose-400 hover:underline font-medium cursor-pointer">Limpar tudo</button>
         </div>
       </div>
     </aside>
 
-    <!-- Header Mobile -->
-    <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <span class="font-bold text-base">FinanFlow</span>
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Salvo
-        </span>
-      </div>
-      <div class="flex items-center gap-1">
-        <button onclick="exportBackup()" title="Exportar Backup" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        </button>
-        <button onclick="triggerImport()" title="Importar Backup" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-        </button>
-        <button id="themeToggleMobile" title="Alternar tema" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
-      </div>
-    </header>
+    <!-- ==================== COLUNA DE CONTEÚDO PRINCIPAL ==================== -->
+    <div class="flex-1 flex flex-col min-w-0 md:pl-64">
 
-    <!-- Input oculto para importar JSON -->
-    <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="handleImportFile(event)" />
-
-    <!-- Conteúdo Principal (Full-Width Widescreen) -->
-    <main class="flex-1 md:ml-64 pb-24 md:pb-10 px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 w-full">
-      
-      <!-- Barra Superior de Conta / Sincronização -->
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
-        <div class="flex items-center gap-3">
-          <span id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            Modo Local (Este dispositivo)
-          </span>
-          <span id="userEmailLabel" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium truncate max-w-[220px] sm:max-w-xs"></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnOpenCloudConfig" onclick="openCloudConfigModal()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-            Configurar Nuvem
+      <!-- ==================== HEADER MOBILE ==================== -->
+      <header class="md:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <button type="button" data-action="toggle-mobile-sidebar" title="Abrir menu" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <button id="btnOpenAuth" onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors shadow-sm">
-            Entrar / Criar Conta
-          </button>
-          <button id="btnLogout" onclick="logoutCloud()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-600/10 hover:bg-rose-600/20 text-rose-600 dark:text-rose-400 transition-colors">
-            Sair
-          </button>
-        </div>
-      </div>
-
-      <!-- ==================== SEÇÃO 1: VISÃO GERAL (DASHBOARD) ==================== -->
-      <section id="section-dashboard" class="tab-section space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold tracking-tight">Visão Geral</h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Acompanhe seu fluxo financeiro, saldo disponível e evolução patrimonial.</p>
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
-          <div class="flex items-center gap-2">
-            <select id="dashboardPeriodFilter" onchange="renderDashboard()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="all">Todos os períodos</option>
-            </select>
-            <button onclick="switchTab('transactions')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors shadow-sm">
+          <span class="font-bold text-base">FinanFlow</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-action="toggle-theme" title="Alternar tema" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+          <button type="button" data-action="open-tx-modal" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer">+ Novo</button>
+        </div>
+      </header>
+
+      <!-- ==================== CONTEÚDO PRINCIPAL (WIDESCREEN) ==================== -->
+      <main class="flex-1 w-full p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 space-y-6">
+
+        <!-- Barra Superior de Conta e Sincronização -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div id="cloudStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Modo Local (Este dispositivo)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-action="open-cloud-modal" class="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+              Configurar Nuvem
+            </button>
+            <button type="button" id="authTopBtn" data-action="open-auth-modal" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors shadow-sm cursor-pointer">
+              Entrar / Criar Conta
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== ABA 1: VISÃO GERAL ==================== -->
+        <section id="section-dashboard" class="tab-section space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Visão Geral</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Acompanhe seu fluxo financeiro, saldo disponível e evolução patrimonial.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dashboardPeriodFilter" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Todos os períodos</option>
+                <option value="this_month">Este mês</option>
+                <option value="last_month">Mês passado</option>
+                <option value="last_3_months">Últimos 3 meses</option>
+                <option value="this_year">Este ano</option>
+              </select>
+              <button type="button" data-action="open-tx-modal" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer">
+                + Novo Lançamento
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Cards de Indicadores (Widescreen) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Disponível</span>
+                <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                </span>
+              </div>
+              <p id="dashBalance" class="text-2xl font-bold mt-3">R$ 0,00</p>
+              <p class="text-xs text-slate-400 mt-1">Livre após saídas e aportes</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de Entradas</span>
+                <span class="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">↑</span>
+              </div>
+              <p id="dashIncome" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-3">R$ 0,00</p>
+              <p class="text-xs text-slate-400 mt-1">Receitas e resgates</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de Saídas</span>
+                <span class="w-8 h-8 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500">↓</span>
+              </div>
+              <p id="dashExpense" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-3">R$ 0,00</p>
+              <p class="text-xs text-slate-400 mt-1">Despesas e aportes</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Investimentos</span>
+                <span class="w-8 h-8 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500">↗</span>
+              </div>
+              <p id="dashInvestments" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-3">R$ 0,00</p>
+              <p class="text-xs text-slate-400 mt-1">Saldo atual aplicado</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Patrimônio Total</span>
+                <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-white">$</span>
+              </div>
+              <p id="dashNetWorth" class="text-2xl font-bold mt-3">R$ 0,00</p>
+              <p class="text-xs text-emerald-100/80 mt-1">Saldo + Investimentos</p>
+            </div>
+          </div>
+
+          <!-- Gráficos e Últimos Lançamentos (3 colunas em telas grandes) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            <!-- Gráfico de Rosca: Saídas por Categoria -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+              <h2 class="text-base font-semibold mb-4">Saídas por Categoria</h2>
+              <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                <canvas id="expenseCategoryChart"></canvas>
+                <p id="expenseChartEmpty" class="hidden text-sm text-slate-400 text-center px-4">Nenhum lançamento de saída registrado neste período.</p>
+              </div>
+            </div>
+
+            <!-- Gráfico de Barras: Entradas vs Saídas -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+              <h2 class="text-base font-semibold mb-4">Entradas vs. Saídas por Mês</h2>
+              <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                <canvas id="monthlyFlowChart"></canvas>
+                <p id="monthlyChartEmpty" class="hidden text-sm text-slate-400 text-center px-4">Nenhum lançamento registrado ainda para comparar os meses.</p>
+              </div>
+            </div>
+
+            <!-- Últimos Lançamentos -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-semibold">Últimos Lançamentos</h2>
+                <button type="button" data-action="switch-tab" data-tab="transactions" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">Ver todos</button>
+              </div>
+              <div id="recentTransactionsList" class="flex-1 divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ABA 2: LANÇAMENTOS ==================== -->
+        <section id="section-transactions" class="tab-section hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Lançamentos</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Gerencie todas as suas entradas, saídas e aportes registrados.</p>
+            </div>
+            <button type="button" data-action="open-tx-modal" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer">
               + Novo Lançamento
             </button>
           </div>
-        </div>
 
-        <!-- Banner de boas-vindas se estiver vazio -->
-        <div id="emptyDashboardBanner" class="hidden rounded-2xl bg-gradient-to-r from-indigo-600/10 via-emerald-600/10 to-teal-600/10 border border-indigo-500/20 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h3 class="font-semibold text-base">Bem-vindo ao FinanFlow!</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">Entre com sua conta para sincronizar entre PC e celular ou carregue dados de exemplo para testar.</p>
+          <!-- Filtros de Busca -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="filterSearch" placeholder="Buscar descrição ou observação..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="filterType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">Todos os tipos</option>
+              <option value="income">Entradas</option>
+              <option value="expense">Saídas</option>
+            </select>
+            <select id="filterCategory" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">Todas as categorias</option>
+            </select>
           </div>
-          <div class="flex flex-wrap gap-2 shrink-0">
-            <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors">
-              Entrar / Sincronizar
-            </button>
-            <button onclick="loadDemoData()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors">
-              Carregar exemplo
-            </button>
-          </div>
-        </div>
 
-        <!-- 5 Cards de Resumo (Widescreen 5 colunas) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-          <!-- Saldo Disponível -->
+          <!-- Tabela de Lançamentos -->
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Disponível</span>
-              <span class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-              </span>
-            </div>
-            <p id="dashBalance" class="text-2xl font-bold mt-3">R$ 0,00</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Livre após saídas e aportes</p>
-          </div>
-
-          <!-- Entradas -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de Entradas</span>
-              <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
-              </span>
-            </div>
-            <p id="dashIncome" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-3">R$ 0,00</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Receitas e resgates</p>
-          </div>
-
-          <!-- Saídas -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Total de Saídas</span>
-              <span class="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
-              </span>
-            </div>
-            <p id="dashExpense" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-3">R$ 0,00</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Despesas e aportes</p>
-          </div>
-
-          <!-- Investimentos -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Investimentos</span>
-              <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-              </span>
-            </div>
-            <p id="dashInvestments" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-3">R$ 0,00</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Saldo atual aplicado</p>
-          </div>
-
-          <!-- Patrimônio Total -->
-          <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-sm">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium uppercase tracking-wider text-emerald-100">Patrimônio Total</span>
-              <span class="p-2 rounded-xl bg-white/15 text-white">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </span>
-            </div>
-            <p id="dashNetWorth" class="text-2xl font-bold mt-3">R$ 0,00</p>
-            <p class="text-xs text-emerald-100 mt-1">Saldo + Investimentos</p>
-          </div>
-        </div>
-
-        <!-- Grid Principal Widescreen: Gráficos + Últimos Lançamentos lado a lado -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Gráfico de Rosca: Despesas por Categoria -->
-          <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-            <h2 class="text-base font-semibold mb-4">Saídas por Categoria</h2>
-            <div class="relative flex-1 min-h-[270px] flex items-center justify-center">
-              <canvas id="expenseCategoryChart"></canvas>
-              <p id="expenseChartEmpty" class="hidden text-sm text-slate-400 text-center">Nenhuma saída registrada neste período.</p>
-            </div>
-          </div>
-
-          <!-- Gráfico de Barras: Entradas vs Saídas -->
-          <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-            <h2 class="text-base font-semibold mb-4">Entradas vs. Saídas por Mês</h2>
-            <div class="relative flex-1 min-h-[270px] flex items-center justify-center">
-              <canvas id="monthlyFlowChart"></canvas>
-              <p id="monthlyChartEmpty" class="hidden text-sm text-slate-400 text-center">Adicione lançamentos para visualizar o comparativo mensal.</p>
-            </div>
-          </div>
-
-          <!-- Últimos Lançamentos -->
-          <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-base font-semibold">Últimos Lançamentos</h2>
-              <button onclick="switchTab('transactions')" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline">Ver todos</button>
-            </div>
-            <div id="recentTransactionsList" class="divide-y divide-slate-100 dark:divide-slate-800 flex-1"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== SEÇÃO 2: LANÇAMENTOS ==================== -->
-      <section id="section-transactions" class="tab-section hidden space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight">Lançamentos</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Registre suas entradas e saídas e filtre seu histórico completo.</p>
-        </div>
-
-        <!-- Layout Assimétrico Desktop (Formulário à esquerda + Tabela à direita) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          <!-- Formulário de Novo Lançamento -->
-          <form id="transactionForm" onsubmit="addTransaction(event)" class="xl:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold">Novo Lançamento</h2>
-            
-            <!-- Seletor de Tipo -->
-            <div class="grid grid-cols-2 gap-3">
-              <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border-2 font-semibold text-sm transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
-                Saída
-              </button>
-              <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border-2 font-semibold text-sm transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
-                Entrada
-              </button>
-            </div>
-            <input type="hidden" id="txType" value="expense" />
-
-            <div class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Descrição</label>
-                <input type="text" id="txDesc" required placeholder="Ex: Aluguel, Mercado, Salário..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor (R$)</label>
-                  <input type="number" id="txAmount" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
-                  <input type="date" id="txDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
-                <select id="txCategory" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-              </div>
-            </div>
-
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors shadow-sm">
-              Adicionar Lançamento
-            </button>
-          </form>
-
-          <!-- Filtros e Tabela -->
-          <div class="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="text" id="filterSearch" oninput="renderTransactions()" placeholder="Buscar por descrição..." class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <select id="filterType" onchange="renderTransactions()" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="all">Todos os tipos</option>
-                <option value="income">Apenas Entradas</option>
-                <option value="expense">Apenas Saídas</option>
-              </select>
-              <select id="filterCategory" onchange="renderTransactions()" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="all">Todas as categorias</option>
-              </select>
-            </div>
-
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <th class="py-3 px-2 font-medium">Data</th>
-                    <th class="py-3 px-2 font-medium">Descrição</th>
-                    <th class="py-3 px-2 font-medium">Categoria</th>
-                    <th class="py-3 px-2 font-medium text-right">Valor</th>
-                    <th class="py-3 px-2 font-medium text-right">Ação</th>
+                    <th class="py-3 px-2 font-semibold">Data</th>
+                    <th class="py-3 px-2 font-semibold">Descrição</th>
+                    <th class="py-3 px-2 font-semibold">Categoria</th>
+                    <th class="py-3 px-2 font-semibold text-right">Valor</th>
+                    <th class="py-3 px-2 font-semibold text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody id="transactionsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
               </table>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- ==================== SEÇÃO 3: CATEGORIAS ==================== -->
-      <section id="section-categories" class="tab-section hidden space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight">Categorias</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Visualize seus gastos e receitas por categoria e crie novas etiquetas.</p>
-        </div>
+        <!-- ==================== ABA 3: CATEGORIAS ==================== -->
+        <section id="section-categories" class="tab-section hidden space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Categorias</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Crie e personalize categorias para organizar suas entradas e saídas.</p>
+          </div>
 
-        <!-- Formulário Nova Categoria -->
-        <form id="categoryForm" onsubmit="addCategory(event)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold mb-4">Criar Categoria Personalizada</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome da Categoria</label>
-              <input type="text" id="catName" required placeholder="Ex: Pet, Viagens, Freelance..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo Padrão</label>
-              <select id="catType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="expense">Saída</option>
-                <option value="income">Entrada</option>
-                <option value="both">Ambos</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="flex-1">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cor</label>
-                <input type="color" id="catColor" value="#6366f1" class="w-full h-10 rounded-xl cursor-pointer bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1" />
+          <form id="categoryForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <h2 class="text-base font-semibold mb-4">Nova Categoria</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome da Categoria</label>
+                <input type="text" id="catName" required placeholder="Ex: Educação, Saúde, Pet..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
-                Criar
-              </button>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo</label>
+                <select id="catType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="expense">Saída</option>
+                  <option value="income">Entrada</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cor</label>
+                  <input type="color" id="catColor" value="#6366f1" class="w-full h-10 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 cursor-pointer" />
+                </div>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer">
+                  Criar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Grade de Categorias -->
+          <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== ABA 4: INVESTIMENTOS ==================== -->
+        <section id="section-investments" class="tab-section hidden space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Investimentos</h1>
+          </div>
+
+          <!-- 3 Cards de Resumo da Carteira -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Aplicado</span>
+              <p id="invTotalApplied" class="text-2xl font-bold mt-2">R$ 0,00</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Atual da Carteira</span>
+              <p id="invTotalCurrent" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-2">R$ 0,00</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rendimento Total</span>
+              <p id="invTotalYield" class="text-2xl font-bold mt-2">R$ 0,00 (0,00%)</p>
             </div>
           </div>
-        </form>
 
-        <!-- Lista de Categorias com Barras de Progresso (3 colunas no PC) -->
-        <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-      </section>
-
-      <!-- ==================== SEÇÃO 4: INVESTIMENTOS ==================== -->
-      <section id="section-investments" class="tab-section hidden space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight">Investimentos</h1>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Gerencie sua carteira de ativos, realize aportes/resgates e desconte automaticamente do seu saldo.</p>
-        </div>
-
-        <!-- 3 Cards de Resumo da Carteira -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Aplicado</span>
-            <p id="invTotalApplied" class="text-2xl font-bold mt-2">R$ 0,00</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Atual da Carteira</span>
-            <p id="invTotalCurrent" class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-2">R$ 0,00</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <span class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Rendimento Total</span>
-            <p id="invTotalYield" class="text-2xl font-bold mt-2">R$ 0,00 (0,00%)</p>
-          </div>
-        </div>
-
-        <!-- Formulário + Gráfico de Alocação -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form id="investmentForm" onsubmit="addInvestment(event)" class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold">Registrar Novo Ativo / Aporte</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
+          <!-- Formulário: Cadastrar Novo Investimento -->
+          <form id="investmentForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+            <h2 class="text-base font-semibold">Cadastrar Novo Investimento</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome do Ativo</label>
-                <input type="text" id="invName" required placeholder="Ex: Tesouro Selic 2029, CDB 110%..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input type="text" id="invName" required placeholder="Ex: Tesouro Selic 2029, CDB 110%, PETR4..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Classe</label>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Classe / Tipo</label>
                 <select id="invClass" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="Renda Fixa">Renda Fixa</option>
-                  <option value="Reserva de Emergência">Reserva de Emergência</option>
+                  <option value="Tesouro">Tesouro</option>
                   <option value="Ações">Ações</option>
                   <option value="FIIs">FIIs</option>
-                  <option value="ETFs">ETFs</option>
                   <option value="Cripto">Cripto</option>
                   <option value="Outros">Outros</option>
                 </select>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor Aplicado (R$)</label>
-                <input type="number" id="invApplied" oninput="syncInvCurrentInput()" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input type="number" id="invApplied" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor Atual (R$)</label>
                 <input type="number" id="invCurrent" required step="0.01" min="0" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data da Aplicação</label>
-                <input type="date" id="invDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
             </div>
 
-            <!-- Checkbox Descontar do Saldo Automaticamente -->
-            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 cursor-pointer select-none">
-              <input type="checkbox" id="invDeductBalance" checked class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-              <div class="text-xs">
-                <span class="font-semibold text-indigo-700 dark:text-indigo-300 block">Descontar do saldo automaticamente (gerar saída)</span>
-                <span class="text-slate-600 dark:text-slate-400">Cria automaticamente um lançamento de Saída na categoria <strong>Investimentos</strong> e abate do seu saldo disponível.</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                <div class="w-full sm:w-44">
+                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
+                  <input type="date" id="invDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <label class="flex items-center gap-2.5 p-2.5 sm:mt-5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 cursor-pointer select-none">
+                  <input type="checkbox" id="invDeductBalance" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+                  <span class="text-xs sm:text-sm font-medium text-indigo-700 dark:text-indigo-300">Descontar do saldo automaticamente</span>
+                </label>
               </div>
-            </label>
-
-            <div class="flex justify-end">
-              <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors shadow-sm">
-                Adicionar Ativo
+              <button type="submit" class="sm:mt-5 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer shrink-0">
+                + Cadastrar Investimento
               </button>
             </div>
           </form>
 
-          <!-- Gráfico de Alocação -->
-          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-            <h2 class="text-base font-semibold mb-4">Alocação por Classe</h2>
-            <div class="relative flex-1 min-h-[250px] flex items-center justify-center">
-              <canvas id="investmentAllocationChart"></canvas>
-              <p id="invChartEmpty" class="hidden text-sm text-slate-400 text-center">Nenhum investimento cadastrado.</p>
+          <!-- Gráficos: Evolução Patrimonial e Alocação por Classe -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+              <h2 class="text-base font-semibold mb-4">Evolução Patrimonial</h2>
+              <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                <canvas id="investmentEvolutionChart"></canvas>
+                <p id="invEvolutionEmpty" class="hidden text-sm text-slate-400 text-center px-4">Cadastre investimentos para visualizar a evolução patrimonial ao longo do tempo.</p>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+              <h2 class="text-base font-semibold mb-4">Alocação por Classe</h2>
+              <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                <canvas id="investmentAllocationChart"></canvas>
+                <p id="invChartEmpty" class="hidden text-sm text-slate-400 text-center">Nenhum investimento cadastrado.</p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Tabela de Ativos -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-          <h2 class="text-base font-semibold mb-4">Meus Ativos</h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  <th class="py-3 px-2 font-medium">Ativo</th>
-                  <th class="py-3 px-2 font-medium">Classe</th>
-                  <th class="py-3 px-2 font-medium text-right">Aplicado</th>
-                  <th class="py-3 px-2 font-medium text-right">Atual</th>
-                  <th class="py-3 px-2 font-medium text-right">Rendimento</th>
-                  <th class="py-3 px-2 font-medium text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="investmentsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
-            </table>
+          <!-- Tabela de Ativos -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <h2 class="text-base font-semibold mb-4">Meus Ativos</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <th class="py-3 px-2 font-semibold">Ativo</th>
+                    <th class="py-3 px-2 font-semibold">Classe</th>
+                    <th class="py-3 px-2 font-semibold text-right">Aplicado</th>
+                    <th class="py-3 px-2 font-semibold text-right">Atual</th>
+                    <th class="py-3 px-2 font-semibold text-right">Rendimento</th>
+                    <th class="py-3 px-2 font-semibold text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="investmentsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-    </main>
+      </main>
+    </div>
 
-    <!-- Navegação Inferior Mobile -->
+    <!-- ==================== NAVEGAÇÃO INFERIOR MOBILE ==================== -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center h-16 px-2">
-      <button data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
+      <button type="button" data-action="switch-tab" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span>Início</span>
       </button>
-      <button data-tab="transactions" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
+      <button type="button" data-action="switch-tab" data-tab="transactions" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span>Lançamentos</span>
       </button>
-      <button data-tab="categories" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
+      <button type="button" data-action="switch-tab" data-tab="categories" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
         <span>Categorias</span>
       </button>
-      <button data-tab="investments" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
+      <button type="button" data-action="switch-tab" data-tab="investments" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
         <span>Investir</span>
       </button>
     </nav>
   </div>
 
-  <!-- Modal Customizado (Confirmação / Atualizar Investimento) -->
-  <div id="customModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <h3 id="modalTitle" class="text-lg font-bold">Título</h3>
-      <div id="modalBody" class="text-sm text-slate-600 dark:text-slate-400"></div>
-      <div id="modalActions" class="flex justify-end gap-2 pt-2"></div>
+  <!-- ==================== MODAL: CRIAR / EDITAR LANÇAMENTO ==================== -->
+  <div id="txModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="txModalTitle" class="text-lg font-bold">Novo Lançamento</h3>
+        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <form id="txForm" class="space-y-4">
+        <input type="hidden" id="txEditId" value="" />
+        <input type="hidden" id="txType" value="expense" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="btnTypeExpense" data-action="set-tx-type" data-type="expense" class="py-2.5 px-4 rounded-xl border-2 font-semibold text-sm transition-all cursor-pointer">
+            ↓ Saída
+          </button>
+          <button type="button" id="btnTypeIncome" data-action="set-tx-type" data-type="income" class="py-2.5 px-4 rounded-xl border-2 font-semibold text-sm transition-all cursor-pointer">
+            ↑ Entrada
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Descrição</label>
+            <input type="text" id="txDesc" required placeholder="Ex: Aluguel, Supermercado, Salário..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor (R$)</label>
+            <input type="number" id="txAmount" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
+            <input type="date" id="txDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
+            <select id="txCategory" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Observação (opcional)</label>
+            <input type="text" id="txNote" placeholder="Detalhes adicionais..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Salvar</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900 dark:bg-emerald-600 flex items-center gap-2"></div>
+  <!-- ==================== MODAL: CONFIGURAR NUVEM (FIREBASE) ==================== -->
+  <div id="cloudModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Configurar Nuvem (PC + Celular)</h3>
+        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+        <p class="font-semibold text-slate-800 dark:text-slate-200">Passo a passo rápido (Firebase gratuito):</p>
+        <p>1. Crie um projeto em <strong>console.firebase.google.com</strong>.</p>
+        <p>2. Ative <strong>Authentication</strong> (provedor E-mail/Senha) e <strong>Firestore Database</strong>.</p>
+        <p>3. Em Configurações do Projeto &gt; Seus apps (Web), copie o JSON de configuração e cole abaixo:</p>
+      </div>
+      <form id="cloudConfigForm" class="space-y-3">
+        <textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}' class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" data-action="disconnect-cloud" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Desconectar Nuvem</button>
+          <div class="flex gap-2">
+            <button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 cursor-pointer">Fechar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Salvar e Conectar</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <!-- Firebase SDK (Auth + Firestore) para Sincronização PC + Celular -->
-  <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- ==================== MODAL: ENTRAR / CRIAR CONTA ==================== -->
+  <div id="authModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Conta e Sincronização</h3>
+        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
 
-    window.fbSDK = {
-      initializeApp,
-      getApps,
-      deleteApp,
-      getAuth,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged,
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    };
+      <!-- Aviso se Firebase não estiver configurado -->
+      <div id="authNotConfiguredBox" class="hidden space-y-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm">
+        <p class="font-semibold text-amber-700 dark:text-amber-300">Nuvem ainda não configurada</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">Para usar login/senha e sincronizar entre PC e celular, primeiro cole a configuração do seu projeto gratuito do Firebase.</p>
+        <button type="button" data-action="open-cloud-modal" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">
+          Abrir Configurar Nuvem
+        </button>
+      </div>
 
-    if (typeof window.initFirebaseSync === 'function') {
-      window.initFirebaseSync();
-    }
-  </script>
+      <!-- Painel Logado -->
+      <div id="authLoggedBox" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Conectado como:</p>
+          <p id="authLoggedEmail" class="font-semibold text-emerald-700 dark:text-emerald-300 mt-0.5 break-all"></p>
+        </div>
+        <button type="button" data-action="logout-cloud" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold cursor-pointer">
+          Sair da Conta
+        </button>
+      </div>
 
+      <!-- Formulário Login / Cadastro -->
+      <div id="authFormBox" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="tabAuthLogin" data-action="set-auth-mode" data-mode="login" class="py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Entrar</button>
+          <button type="button" id="tabAuthRegister" data-action="set-auth-mode" data-mode="register" class="py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Criar Conta</button>
+        </div>
+        <form id="authForm" class="space-y-3">
+          <input type="hidden" id="authMode" value="login" />
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">E-mail</label>
+            <input type="email" id="authEmail" required placeholder="seu@email.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
+            <input type="password" id="authPassword" required minlength="6" placeholder="••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold cursor-pointer">
+            Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL GENÉRICO (APORTE / RESGATE / ATUALIZAR / CONFIRMAR) ==================== -->
+  <div id="genericModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="genericModalTitle" class="text-lg font-bold">Ação</h3>
+        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+      </div>
+      <div id="genericModalBody" class="text-sm text-slate-600 dark:text-slate-400"></div>
+      <div id="genericModalActions" class="flex justify-end gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-emerald-600"></div>
+  </div>
+
+  <!-- ==================== SCRIPT PRINCIPAL (PADRÃO, SEM TYPE=MODULE) ==================== -->
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO INICIAL E ESTADO DA APLICAÇÃO
-    // =========================================================================
-    const STORAGE_KEY = 'finanflow_data_v2';
-    const FB_CONFIG_KEY = 'finanflow_firebase_config_v1';
+    (function () {
+      'use strict';
 
-    // Se quiser deixar as credenciais do seu projeto Firebase fixas no código para não precisar colar em cada aparelho,
-    // preencha o objeto abaixo com os dados do seu console do Firebase (Project Settings > Web App):
-    const EMBEDDED_FIREBASE_CONFIG = null;
-    /* Exemplo:
-    const EMBEDDED_FIREBASE_CONFIG = {
-      apiKey: "SUA_API_KEY",
-      authDomain: "seu-projeto.firebaseapp.com",
-      projectId: "seu-projeto",
-      storageBucket: "seu-projeto.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
-    };
-    */
+      var STORAGE_KEY = 'finanflow_data_v2';
+      var FIREBASE_CFG_KEY = 'finanflow_firebase_cfg_v1';
 
-    const DEFAULT_CATEGORIES = [
-      { id: 'cat_obrig', name: 'Despesa Obrigatória', type: 'expense', color: '#ef4444', isDefault: true },
-      { id: 'cat_assin', name: 'Assinatura', type: 'expense', color: '#f97316', isDefault: true },
-      { id: 'cat_invest', name: 'Investimentos', type: 'expense', color: '#6366f1', isDefault: true },
-      { id: 'cat_alim', name: 'Alimentação', type: 'expense', color: '#f59e0b', isDefault: true },
-      { id: 'cat_transp', name: 'Transporte', type: 'expense', color: '#3b82f6', isDefault: true },
-      { id: 'cat_lazer', name: 'Lazer', type: 'expense', color: '#a855f7', isDefault: true },
-      { id: 'cat_saude', name: 'Saúde', type: 'expense', color: '#ec4899', isDefault: true },
-      { id: 'cat_educ', name: 'Educação', type: 'expense', color: '#06b6d4', isDefault: true },
-      { id: 'cat_sal', name: 'Salário/Bolsa', type: 'income', color: '#10b981', isDefault: true },
-      { id: 'cat_resgate', name: 'Resgate de Investimentos', type: 'income', color: '#0ea5e9', isDefault: true },
-      { id: 'cat_extra', name: 'Renda Extra', type: 'income', color: '#14b8a6', isDefault: true },
-      { id: 'cat_outros', name: 'Outros', type: 'both', color: '#64748b', isDefault: true },
-    ];
+      var DEFAULT_CATEGORIES = [
+        { id: 'cat_salario', name: 'Salário', type: 'income', color: '#10b981', isDefault: true },
+        { id: 'cat_freelance', name: 'Freelance', type: 'income', color: '#14b8a6', isDefault: true },
+        { id: 'cat_resgate', name: 'Resgate de Investimento', type: 'income', color: '#06b6d4', isDefault: true },
+        { id: 'cat_obrig', name: 'Despesa Obrigatória', type: 'expense', color: '#ef4444', isDefault: true },
+        { id: 'cat_assin', name: 'Assinatura', type: 'expense', color: '#f97316', isDefault: true },
+        { id: 'cat_alim', name: 'Alimentação', type: 'expense', color: '#f59e0b', isDefault: true },
+        { id: 'cat_transp', name: 'Transporte', type: 'expense', color: '#3b82f6', isDefault: true },
+        { id: 'cat_lazer', name: 'Lazer', type: 'expense', color: '#a855f7', isDefault: true },
+        { id: 'cat_invest', name: 'Investimentos', type: 'expense', color: '#6366f1', isDefault: true }
+      ];
 
-    let state = {
-      transactions: [],
-      categories: [...DEFAULT_CATEGORIES],
-      investments: [],
-      theme: 'dark',
-    };
+      var state = {
+        transactions: [],
+        categories: DEFAULT_CATEGORIES.slice(),
+        investments: [],
+        theme: 'dark'
+      };
 
-    let activeTab = 'dashboard';
-    let charts = {
-      expenseCategory: null,
-      monthlyFlow: null,
-      investmentAllocation: null,
-    };
+      var activeTab = 'dashboard';
+      var charts = { expense: null, monthly: null, allocation: null, evolution: null };
+      var cloud = { configured: false, auth: null, db: null, user: null, unsub: null };
+      var toastTimer = null;
 
-    // Estado da Nuvem (Firebase)
-    let fbAuth = null;
-    let fbDb = null;
-    let currentUser = null;
-    let unsubscribeSnapshot = null;
-    let isApplyingRemote = false;
-
-    // =========================================================================
-    // UTILITÁRIOS DE FORMATAÇÃO E PERSISTÊNCIA
-    // =========================================================================
-    function formatBRL(value) {
-      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value || 0);
-    }
-
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    function getTodayISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now - offset).toISOString().split('T')[0];
-    }
-
-    function generateId(prefix) {
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
-    }
-
-    function ensureSystemCategory(id, name, type, color) {
-      let existing = state.categories.find(c => c.id === id || c.name.toLowerCase() === name.toLowerCase());
-      if (!existing) {
-        existing = { id, name, type, color, isDefault: true };
-        state.categories.push(existing);
+      // =========================================================================
+      // UTILITÁRIOS
+      // =========================================================================
+      function formatBRL(value) {
+        var num = Number(value) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       }
-      return existing.id;
-    }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('finanflow_data_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-          state.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
-            ? parsed.categories
-            : [...DEFAULT_CATEGORIES];
-          state.investments = Array.isArray(parsed.investments) ? parsed.investments : [];
-          state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+      function formatDateBR(isoDate) {
+        if (!isoDate) return '-';
+        var parts = String(isoDate).split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function getTodayISO() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function genId(prefix) {
+        return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type) {
+        var toast = document.getElementById('toast');
+        var content = document.getElementById('toastContent');
+        if (!toast || !content) return;
+
+        content.textContent = message;
+        content.className = 'px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ' +
+          (type === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
+
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('translate-y-20', 'opacity-0');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3000);
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+          m.classList.remove('is-open');
+        });
+      }
+
+      function openGenericModal(title, bodyHtml, actionsHtml) {
+        closeAllModals();
+        document.getElementById('genericModalTitle').textContent = title;
+        document.getElementById('genericModalBody').innerHTML = bodyHtml;
+        document.getElementById('genericModalActions').innerHTML = actionsHtml;
+        document.getElementById('genericModal').classList.add('is-open');
+      }
+
+      function toggleMobileSidebar(forceClose) {
+        var sidebar = document.getElementById('appSidebar');
+        var overlay = document.getElementById('mobileSidebarOverlay');
+        if (!sidebar || !overlay) return;
+
+        var isOpen = !sidebar.classList.contains('-translate-x-full');
+        if (forceClose || isOpen) {
+          sidebar.classList.add('-translate-x-full');
+          overlay.classList.add('hidden');
+        } else {
+          sidebar.classList.remove('-translate-x-full');
+          overlay.classList.remove('hidden');
         }
-        ensureSystemCategory('cat_invest', 'Investimentos', 'expense', '#6366f1');
-        ensureSystemCategory('cat_resgate', 'Resgate de Investimentos', 'income', '#0ea5e9');
-      } catch (err) {
-        console.error('Erro ao carregar dados do localStorage:', err);
-      }
-      applyTheme();
-    }
-
-    async function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.error('Erro ao salvar localmente:', err);
       }
 
-      // Sincroniza na nuvem se estiver logado e não for uma atualização recebida da própria nuvem
-      if (currentUser && fbDb && window.fbSDK && !isApplyingRemote) {
+      function applyTheme() {
+        if (state.theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState(true);
+        renderAll();
+      }
+
+      // =========================================================================
+      // PERSISTÊNCIA LOCAL E SINCRONIZAÇÃO EM NUVEM
+      // =========================================================================
+      function ensureDefaultCategories() {
+        if (!Array.isArray(state.categories)) {
+          state.categories = [];
+        }
+        DEFAULT_CATEGORIES.forEach(function (def) {
+          var exists = state.categories.some(function (c) { return c.id === def.id; });
+          if (!exists) {
+            state.categories.push(Object.assign({}, def));
+          }
+        });
+      }
+
+      function loadState() {
         try {
-          const { doc, setDoc } = window.fbSDK;
-          const userDocRef = doc(fbDb, 'finanflow_users', currentUser.uid);
-          await setDoc(userDocRef, {
-            transactions: state.transactions,
-            categories: state.categories,
-            investments: state.investments,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
+            if (Array.isArray(parsed.categories) && parsed.categories.length) state.categories = parsed.categories;
+            if (Array.isArray(parsed.investments)) state.investments = parsed.investments;
+            if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
+          }
         } catch (err) {
-          console.error('Erro ao sincronizar na nuvem:', err);
-          showToast('Erro ao sincronizar na nuvem. Verifique as regras do Firestore.', 'error');
+          console.error('Erro ao carregar dados locais:', err);
+        }
+        ensureDefaultCategories();
+        applyTheme();
+      }
+
+      function saveState(skipCloud) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Erro ao salvar localmente:', err);
+        }
+        if (!skipCloud && cloud.user && cloud.db) {
+          try {
+            cloud.db.collection('users').doc(cloud.user.uid).set({
+              transactions: state.transactions,
+              categories: state.categories,
+              investments: state.investments,
+              updatedAt: Date.now()
+            }, { merge: true }).catch(function (err) {
+              console.error('Erro ao sincronizar na nuvem:', err);
+            });
+          } catch (err) {
+            console.error('Falha ao enviar para o Firestore:', err);
+          }
         }
       }
-    }
 
-    // =========================================================================
-    // SINCRONIZAÇÃO EM NUVEM (LOGIN / SENHA / FIREBASE)
-    // =========================================================================
-    function getFirebaseConfig() {
-      if (EMBEDDED_FIREBASE_CONFIG) return EMBEDDED_FIREBASE_CONFIG;
-      if (typeof __firebase_config !== 'undefined') {
-        try { return JSON.parse(__firebase_config); } catch (e) {}
-      }
-      try {
-        const saved = localStorage.getItem(FB_CONFIG_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return null;
-    }
+      // =========================================================================
+      // FIREBASE COMPAT (OPCIONAL / SEGURO)
+      // =========================================================================
+      function updateCloudStatusUI() {
+        var badge = document.getElementById('cloudStatusBadge');
+        var desk = document.getElementById('saveStatusDesktop');
+        var authBtn = document.getElementById('authTopBtn');
+        if (!badge || !desk || !authBtn) return;
 
-    function updateSyncUI() {
-      const badge = document.getElementById('syncBadge');
-      const emailLabel = document.getElementById('userEmailLabel');
-      const btnAuth = document.getElementById('btnOpenAuth');
-      const btnLogout = document.getElementById('btnLogout');
-      const statusDesktop = document.getElementById('saveStatusDesktop');
-
-      if (currentUser) {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Nuvem Sincronizada';
-        emailLabel.textContent = currentUser.email;
-        btnAuth.classList.add('hidden');
-        btnLogout.classList.remove('hidden');
-        if (statusDesktop) {
-          statusDesktop.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Nuvem ativa (PC/Celular)</span>';
-        }
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Local (Este dispositivo)';
-        emailLabel.textContent = '';
-        btnAuth.classList.remove('hidden');
-        btnLogout.classList.add('hidden');
-        if (statusDesktop) {
-          statusDesktop.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Salvo localmente</span>';
+        if (cloud.user) {
+          badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Sincronizado: ' + escapeHtml(cloud.user.email) + '</span>';
+          desk.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium';
+          desk.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Sincronizado na nuvem</span>';
+          authBtn.textContent = 'Minha Conta';
+        } else if (cloud.configured) {
+          badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>Nuvem pronta (Faça login)</span>';
+          desk.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium';
+          desk.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Salvo localmente</span>';
+          authBtn.textContent = 'Entrar / Criar Conta';
+        } else {
+          badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Modo Local (Este dispositivo)</span>';
+          desk.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium';
+          desk.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Salvo localmente</span>';
+          authBtn.textContent = 'Entrar / Criar Conta';
         }
       }
-    }
 
-    window.initFirebaseSync = async function () {
-      const config = getFirebaseConfig();
-      updateSyncUI();
-      if (!config || !window.fbSDK) return;
-
-      try {
-        const { initializeApp, getApps, deleteApp, getAuth, getFirestore, onAuthStateChanged, doc, onSnapshot } = window.fbSDK;
-        const existingApps = getApps();
-        for (const app of existingApps) {
-          await deleteApp(app);
-        }
-        const app = initializeApp(config);
-        fbAuth = getAuth(app);
-        fbDb = getFirestore(app);
-
-        onAuthStateChanged(fbAuth, (user) => {
-          currentUser = user;
-          updateSyncUI();
-
-          if (unsubscribeSnapshot) {
-            unsubscribeSnapshot();
-            unsubscribeSnapshot = null;
+      function initFirebaseFromStorage() {
+        try {
+          var raw = localStorage.getItem(FIREBASE_CFG_KEY);
+          if (!raw || typeof window.firebase === 'undefined') {
+            cloud.configured = false;
+            updateCloudStatusUI();
+            return;
+          }
+          var cfg = JSON.parse(raw);
+          if (!cfg || !cfg.apiKey || !cfg.projectId) {
+            cloud.configured = false;
+            updateCloudStatusUI();
+            return;
           }
 
-          if (user) {
-            const userDocRef = doc(fbDb, 'finanflow_users', user.uid);
-            unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
-              if (snap.exists()) {
-                const data = snap.data();
-                isApplyingRemote = true;
-                state.transactions = Array.isArray(data.transactions) ? data.transactions : [];
-                state.categories = Array.isArray(data.categories) && data.categories.length > 0
-                  ? data.categories
-                  : [...DEFAULT_CATEGORIES];
-                state.investments = Array.isArray(data.investments) ? data.investments : [];
-                ensureSystemCategory('cat_invest', 'Investimentos', 'expense', '#6366f1');
-                ensureSystemCategory('cat_resgate', 'Resgate de Investimentos', 'income', '#0ea5e9');
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                renderAll();
-                isApplyingRemote = false;
-              } else {
-                // Primeira vez na nuvem: envia os dados locais atuais para a conta
-                saveState();
+          var app = window.firebase.apps && window.firebase.apps.length
+            ? window.firebase.apps[0]
+            : window.firebase.initializeApp(cfg);
+
+          cloud.auth = app.auth();
+          cloud.db = app.firestore();
+          cloud.configured = true;
+
+          cloud.auth.onAuthStateChanged(function (user) {
+            if (cloud.unsub) {
+              try { cloud.unsub(); } catch (e) {}
+              cloud.unsub = null;
+            }
+            cloud.user = user || null;
+            updateCloudStatusUI();
+
+            if (user && cloud.db) {
+              var docRef = cloud.db.collection('users').doc(user.uid);
+              cloud.unsub = docRef.onSnapshot(function (snap) {
+                if (snap.exists) {
+                  var data = snap.data() || {};
+                  if (Array.isArray(data.transactions)) state.transactions = data.transactions;
+                  if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
+                  if (Array.isArray(data.investments)) state.investments = data.investments;
+                  ensureDefaultCategories();
+                  saveState(true);
+                  renderAll();
+                } else {
+                  saveState(false);
+                }
+              }, function (err) {
+                console.error('Erro no listener do Firestore:', err);
+              });
+            }
+          });
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          cloud.configured = false;
+          updateCloudStatusUI();
+        }
+      }
+
+      function openCloudModal() {
+        closeAllModals();
+        var input = document.getElementById('firebaseConfigInput');
+        if (input) {
+          input.value = localStorage.getItem(FIREBASE_CFG_KEY) || '';
+        }
+        document.getElementById('cloudModal').classList.add('is-open');
+      }
+
+      function openAuthModal() {
+        closeAllModals();
+        var notCfg = document.getElementById('authNotConfiguredBox');
+        var logged = document.getElementById('authLoggedBox');
+        var formBox = document.getElementById('authFormBox');
+
+        notCfg.classList.add('hidden');
+        logged.classList.add('hidden');
+        formBox.classList.add('hidden');
+
+        if (!cloud.configured) {
+          notCfg.classList.remove('hidden');
+        } else if (cloud.user) {
+          document.getElementById('authLoggedEmail').textContent = cloud.user.email;
+          logged.classList.remove('hidden');
+        } else {
+          setAuthMode('login');
+          formBox.classList.remove('hidden');
+        }
+        document.getElementById('authModal').classList.add('is-open');
+      }
+
+      function setAuthMode(mode) {
+        document.getElementById('authMode').value = mode;
+        var tLogin = document.getElementById('tabAuthLogin');
+        var tReg = document.getElementById('tabAuthRegister');
+        var btn = document.getElementById('authSubmitBtn');
+        if (mode === 'login') {
+          tLogin.className = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400 cursor-pointer';
+          tReg.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 cursor-pointer';
+          btn.textContent = 'Entrar';
+        } else {
+          tReg.className = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400 cursor-pointer';
+          tLogin.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 cursor-pointer';
+          btn.textContent = 'Criar Conta';
+        }
+      }
+
+      // =========================================================================
+      // NAVEGAÇÃO
+      // =========================================================================
+      function switchTab(tabName) {
+        activeTab = tabName;
+        toggleMobileSidebar(true);
+        document.querySelectorAll('.tab-section').forEach(function (sec) {
+          sec.classList.add('hidden');
+        });
+        var target = document.getElementById('section-' + tabName);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === tabName;
+          btn.className = active
+            ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 transition-all cursor-pointer'
+            : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all cursor-pointer';
+        });
+
+        document.querySelectorAll('.mobile-nav-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === tabName;
+          btn.className = active
+            ? 'mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-semibold text-emerald-600 dark:text-emerald-400'
+            : 'mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium text-slate-500 dark:text-slate-400';
+        });
+
+        renderAll();
+      }
+
+      // =========================================================================
+      // LANÇAMENTOS
+      // =========================================================================
+      function getCategoryById(id) {
+        for (var i = 0; i < state.categories.length; i++) {
+          if (state.categories[i].id === id) return state.categories[i];
+        }
+        return { id: 'other', name: 'Outros', color: '#64748b', type: 'expense' };
+      }
+
+      function setTxType(type) {
+        document.getElementById('txType').value = type;
+        var btnExp = document.getElementById('btnTypeExpense');
+        var btnInc = document.getElementById('btnTypeIncome');
+        if (type === 'expense') {
+          btnExp.className = 'py-2.5 px-4 rounded-xl border-2 border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold text-sm transition-all cursor-pointer';
+          btnInc.className = 'py-2.5 px-4 rounded-xl border-2 border-slate-200 dark:border-slate-800 text-slate-500 font-semibold text-sm transition-all cursor-pointer';
+        } else {
+          btnInc.className = 'py-2.5 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold text-sm transition-all cursor-pointer';
+          btnExp.className = 'py-2.5 px-4 rounded-xl border-2 border-slate-200 dark:border-slate-800 text-slate-500 font-semibold text-sm transition-all cursor-pointer';
+        }
+        populateCategorySelects();
+      }
+
+      function openTxModal(editId) {
+        closeAllModals();
+        var title = document.getElementById('txModalTitle');
+        document.getElementById('txEditId').value = editId || '';
+
+        if (editId) {
+          var tx = state.transactions.find(function (t) { return t.id === editId; });
+          if (!tx) return;
+          title.textContent = 'Editar Lançamento';
+          setTxType(tx.type);
+          document.getElementById('txDesc').value = tx.description;
+          document.getElementById('txAmount').value = tx.amount;
+          document.getElementById('txDate').value = tx.date;
+          document.getElementById('txCategory').value = tx.categoryId;
+          document.getElementById('txNote').value = tx.note || '';
+        } else {
+          title.textContent = 'Novo Lançamento';
+          setTxType('expense');
+          document.getElementById('txDesc').value = '';
+          document.getElementById('txAmount').value = '';
+          document.getElementById('txDate').value = getTodayISO();
+          document.getElementById('txNote').value = '';
+        }
+        document.getElementById('txModal').classList.add('is-open');
+      }
+
+      function populateCategorySelects() {
+        var txType = document.getElementById('txType').value;
+        var txCat = document.getElementById('txCategory');
+        var filterCat = document.getElementById('filterCategory');
+        var prevFilter = filterCat.value;
+
+        var matching = state.categories.filter(function (c) { return c.type === txType; });
+        if (!matching.length) matching = state.categories;
+        txCat.innerHTML = matching.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
+        }).join('');
+
+        filterCat.innerHTML = '<option value="all">Todas as categorias</option>' +
+          state.categories.map(function (c) {
+            return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
+          }).join('');
+        if (prevFilter) filterCat.value = prevFilter;
+      }
+
+      // =========================================================================
+      // FILTRO DE PERÍODO (DASHBOARD)
+      // =========================================================================
+      function filterTransactionsByPeriod(period) {
+        if (period === 'all') return state.transactions.slice();
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = now.getMonth();
+
+        return state.transactions.filter(function (t) {
+          if (!t.date) return false;
+          var parts = t.date.split('-');
+          var ty = parseInt(parts[0], 10);
+          var tm = parseInt(parts[1], 10) - 1;
+
+          if (period === 'this_month') return ty === y && tm === m;
+          if (period === 'last_month') {
+            var lm = new Date(y, m - 1, 1);
+            return ty === lm.getFullYear() && tm === lm.getMonth();
+          }
+          if (period === 'last_3_months') {
+            var d = new Date(ty, tm, 1);
+            var limit = new Date(y, m - 2, 1);
+            return d >= limit;
+          }
+          if (period === 'this_year') return ty === y;
+          return true;
+        });
+      }
+
+      // =========================================================================
+      // RENDERIZAÇÃO
+      // =========================================================================
+      function renderDashboard() {
+        var period = document.getElementById('dashboardPeriodFilter').value;
+        var list = filterTransactionsByPeriod(period);
+
+        var income = list.filter(function (t) { return t.type === 'income'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        var expense = list.filter(function (t) { return t.type === 'expense'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        var balance = income - expense;
+        var totalInv = state.investments.reduce(function (s, i) { return s + i.current; }, 0);
+        var netWorth = balance + totalInv;
+
+        var balEl = document.getElementById('dashBalance');
+        balEl.textContent = formatBRL(balance);
+        balEl.className = 'text-2xl font-bold mt-3 ' + (balance < 0 ? 'text-rose-500' : '');
+        document.getElementById('dashIncome').textContent = formatBRL(income);
+        document.getElementById('dashExpense').textContent = formatBRL(expense);
+        document.getElementById('dashInvestments').textContent = formatBRL(totalInv);
+        document.getElementById('dashNetWorth').textContent = formatBRL(netWorth);
+
+        // Últimos 5 lançamentos
+        var recentEl = document.getElementById('recentTransactionsList');
+        var recent = list.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 5);
+        if (!recent.length) {
+          recentEl.innerHTML = '<div class="h-full flex items-center justify-center py-10 text-sm text-slate-400 text-center">Nenhum lançamento registrado ainda.</div>';
+        } else {
+          recentEl.innerHTML = recent.map(function (tx) {
+            var cat = getCategoryById(tx.categoryId);
+            var isInc = tx.type === 'income';
+            return '<div class="py-3 flex items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+              '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:' + escapeHtml(cat.color) + '"></span>' +
+              '<div class="min-w-0">' +
+              '<p class="text-sm font-medium truncate">' + escapeHtml(tx.description) + '</p>' +
+              '<p class="text-xs text-slate-500 dark:text-slate-400">' + escapeHtml(cat.name) + ' • ' + formatDateBR(tx.date) + '</p>' +
+              '</div></div>' +
+              '<span class="text-sm font-semibold shrink-0 ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
+              (isInc ? '+' : '-') + ' ' + formatBRL(tx.amount) + '</span></div>';
+          }).join('');
+        }
+
+        renderDashboardCharts(list);
+      }
+
+      function renderDashboardCharts(list) {
+        try {
+          var isDark = state.theme === 'dark';
+          var textColor = isDark ? '#94a3b8' : '#475569';
+          var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
+
+          // 1. Saídas por Categoria
+          var expByCat = {};
+          list.filter(function (t) { return t.type === 'expense'; }).forEach(function (t) {
+            expByCat[t.categoryId] = (expByCat[t.categoryId] || 0) + t.amount;
+          });
+          var catIds = Object.keys(expByCat);
+          var expCanvas = document.getElementById('expenseCategoryChart');
+          var expEmpty = document.getElementById('expenseChartEmpty');
+
+          if (charts.expense) { charts.expense.destroy(); charts.expense = null; }
+
+          if (!catIds.length || typeof window.Chart === 'undefined') {
+            expCanvas.classList.add('hidden');
+            expEmpty.classList.remove('hidden');
+          } else {
+            expCanvas.classList.remove('hidden');
+            expEmpty.classList.add('hidden');
+            charts.expense = new window.Chart(expCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: catIds.map(function (id) { return getCategoryById(id).name; }),
+                datasets: [{
+                  data: catIds.map(function (id) { return expByCat[id]; }),
+                  backgroundColor: catIds.map(function (id) { return getCategoryById(id).color; }),
+                  borderWidth: 0
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + formatBRL(ctx.raw); } } }
+                }
               }
-            }, (err) => {
-              console.error('Erro no listener Firestore:', err);
             });
           }
-        });
-      } catch (err) {
-        console.error('Erro ao iniciar Firebase:', err);
-        showToast('Configuração do Firebase inválida.', 'error');
-      }
-    };
 
-    function openCloudConfigModal() {
-      const currentCfg = getFirebaseConfig();
-      const cfgText = currentCfg ? JSON.stringify(currentCfg, null, 2) : '';
-      openModal(
-        'Configurar Nuvem (PC + Celular)',
-        `
-          <div class="space-y-3">
-            <p class="text-xs leading-relaxed">
-              Para sincronizar entre seu PC e seu celular usando sua própria conta gratuita do <strong>Google Firebase</strong>:
-            </p>
-            <ol class="text-xs list-decimal pl-4 space-y-1 text-slate-500 dark:text-slate-400">
-              <li>Acesse <strong>console.firebase.google.com</strong> e crie um projeto gratuito.</li>
-              <li>Ative <strong>Authentication</strong> (provedor <em>E-mail/Senha</em>) e o <strong>Cloud Firestore</strong>.</li>
-              <li>Em <em>Configurações do Projeto</em>, adicione um app Web e cole o objeto <code>firebaseConfig</code> abaixo:</li>
-            </ol>
-            <textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}' class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">${cfgText}</textarea>
-          </div>
-        `,
-        `
-          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
-          <button onclick="saveFirebaseConfig()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Salvar Configuração</button>
-        `
-      );
-    }
-
-    function saveFirebaseConfig() {
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
-      try {
-        // Permite colar tanto JSON puro quanto trecho JS "const firebaseConfig = { ... };"
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (!match) throw new Error('Objeto inválido');
-        const normalized = match[0]
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"')
-          .replace(/,\s*}/g, '}');
-        const parsed = JSON.parse(normalized);
-        if (!parsed.apiKey || !parsed.projectId) throw new Error('Campos obrigatórios ausentes');
-        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
-        closeModal();
-        window.initFirebaseSync();
-        showToast('Configuração da nuvem salva! Agora faça seu login.');
-        openAuthModal();
-      } catch (err) {
-        showToast('Formato inválido. Cole o objeto firebaseConfig completo.', 'error');
-      }
-    }
-
-    function openAuthModal() {
-      const config = getFirebaseConfig();
-      if (!config) {
-        openModal(
-          'Entrar ou Criar Conta',
-          `
-            <div class="space-y-3">
-              <p class="text-sm">Para usar login com e-mail e senha entre PC e celular, primeiro conecte seu projeto gratuito do Firebase.</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Ou se preferir, você pode continuar usando o app agora mesmo no <strong>Modo Local</strong> sem precisar criar conta.</p>
-            </div>
-          `,
-          `
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Continuar sem conta</button>
-            <button onclick="openCloudConfigModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Configurar Nuvem Agora</button>
-          `
-        );
-        return;
-      }
-
-      openModal(
-        'Minha Conta (Sincronização)',
-        `
-          <form id="authModalForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-              <button type="button" id="tabLoginMode" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm">Entrar</button>
-              <button type="button" id="tabRegisterMode" onclick="setAuthMode('register')" class="py-1.5 rounded-lg text-xs font-medium text-slate-500">Criar Conta</button>
-            </div>
-            <input type="hidden" id="authModeInput" value="login" />
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">E-mail</label>
-              <input type="email" id="authEmail" required placeholder="seu@email.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
-              <input type="password" id="authPassword" required minlength="6" placeholder="••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <p id="authErrorMsg" class="hidden text-xs text-rose-500 font-medium"></p>
-            <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Modo Local</button>
-              <button type="submit" id="authSubmitBtn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Entrar</button>
-            </div>
-          </form>
-        `,
-        ''
-      );
-    }
-
-    function setAuthMode(mode) {
-      document.getElementById('authModeInput').value = mode;
-      const btnLogin = document.getElementById('tabLoginMode');
-      const btnReg = document.getElementById('tabRegisterMode');
-      const submit = document.getElementById('authSubmitBtn');
-      if (mode === 'login') {
-        btnLogin.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm';
-        btnReg.className = 'py-1.5 rounded-lg text-xs font-medium text-slate-500';
-        submit.textContent = 'Entrar';
-      } else {
-        btnReg.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 shadow-sm';
-        btnLogin.className = 'py-1.5 rounded-lg text-xs font-medium text-slate-500';
-        submit.textContent = 'Criar Conta';
-      }
-    }
-
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      if (!fbAuth || !window.fbSDK) return;
-      const mode = document.getElementById('authModeInput').value;
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const errEl = document.getElementById('authErrorMsg');
-      errEl.classList.add('hidden');
-
-      try {
-        const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = window.fbSDK;
-        if (mode === 'login') {
-          await signInWithEmailAndPassword(fbAuth, email, password);
-          showToast('Login realizado! Dados sincronizados.');
-        } else {
-          await createUserWithEmailAndPassword(fbAuth, email, password);
-          showToast('Conta criada e sincronizada com sucesso!');
-        }
-        closeModal();
-      } catch (err) {
-        errEl.textContent = 'Erro: ' + (err.message || 'Verifique e-mail e senha.');
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    async function logoutCloud() {
-      if (!fbAuth || !window.fbSDK) return;
-      try {
-        await window.fbSDK.signOut(fbAuth);
-        showToast('Você saiu da conta na nuvem.');
-      } catch (err) {
-        showToast('Erro ao sair.', 'error');
-      }
-    }
-
-    function applyTheme() {
-      if (state.theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-      saveState();
-      renderAll();
-    }
-
-    // =========================================================================
-    // INVESTIMENTOS (CRUD + INTEGRAÇÃO COM SALDO)
-    // =========================================================================
-    function syncInvCurrentInput() {
-      const applied = document.getElementById('invApplied').value;
-      const currentEl = document.getElementById('invCurrent');
-      if (!currentEl.dataset.touched) {
-        currentEl.value = applied;
-      }
-    }
-
-    function addInvestment(e) {
-      e.preventDefault();
-      const name = document.getElementById('invName').value.trim();
-      const assetClass = document.getElementById('invClass').value;
-      const applied = parseFloat(document.getElementById('invApplied').value);
-      const current = parseFloat(document.getElementById('invCurrent').value);
-      const date = document.getElementById('invDate').value;
-      const deductBalance = document.getElementById('invDeductBalance').checked;
-
-      if (!name || isNaN(applied) || isNaN(current)) return;
-
-      state.investments.push({
-        id: generateId('inv'),
-        name,
-        assetClass,
-        applied,
-        current,
-        date,
-      });
-
-      if (deductBalance && applied > 0) {
-        const investCatId = ensureSystemCategory('cat_invest', 'Investimentos', 'expense', '#6366f1');
-        state.transactions.push({
-          id: generateId('tx'),
-          type: 'expense',
-          description: `Aporte: ${name}`,
-          amount: applied,
-          categoryId: investCatId,
-          date,
-        });
-      }
-
-      saveState();
-      document.getElementById('invName').value = '';
-      document.getElementById('invApplied').value = '';
-      const currentEl = document.getElementById('invCurrent');
-      currentEl.value = '';
-      delete currentEl.dataset.touched;
-      renderAll();
-      showToast(deductBalance ? 'Ativo registrado e descontado do saldo!' : 'Ativo adicionado à carteira!');
-    }
-
-    function openAporteInvModal(id) {
-      const inv = state.investments.find(i => i.id === id);
-      if (!inv) return;
-      openModal(
-        `Novo Aporte em ${inv.name}`,
-        `
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor do Aporte (R$)</label>
-              <input type="number" id="modalAporteValue" step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
-              <input type="date" id="modalAporteDate" value="${getTodayISO()}" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 cursor-pointer">
-              <input type="checkbox" id="modalAporteDeduct" checked class="mt-0.5 w-4 h-4 rounded text-indigo-600" />
-              <span class="text-xs text-slate-700 dark:text-slate-300">Descontar do saldo automaticamente (gerar Saída em <strong>Investimentos</strong>)</span>
-            </label>
-          </div>
-        `,
-        `
-          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancelar</button>
-          <button onclick="saveAporteInv('${id}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Confirmar Aporte</button>
-        `
-      );
-    }
-
-    function saveAporteInv(id) {
-      const val = parseFloat(document.getElementById('modalAporteValue').value);
-      const date = document.getElementById('modalAporteDate').value || getTodayISO();
-      const deduct = document.getElementById('modalAporteDeduct').checked;
-      if (isNaN(val) || val <= 0) return;
-
-      const inv = state.investments.find(i => i.id === id);
-      if (inv) {
-        inv.applied += val;
-        inv.current += val;
-        if (deduct) {
-          const investCatId = ensureSystemCategory('cat_invest', 'Investimentos', 'expense', '#6366f1');
-          state.transactions.push({
-            id: generateId('tx'),
-            type: 'expense',
-            description: `Aporte: ${inv.name}`,
-            amount: val,
-            categoryId: investCatId,
-            date,
+          // 2. Entradas vs Saídas por Mês
+          var monthly = {};
+          state.transactions.forEach(function (t) {
+            if (!t.date) return;
+            var ym = t.date.slice(0, 7);
+            if (!monthly[ym]) monthly[ym] = { income: 0, expense: 0 };
+            monthly[ym][t.type] += t.amount;
           });
+          var months = Object.keys(monthly).sort().slice(-6);
+          var barCanvas = document.getElementById('monthlyFlowChart');
+          var barEmpty = document.getElementById('monthlyChartEmpty');
+
+          if (charts.monthly) { charts.monthly.destroy(); charts.monthly = null; }
+
+          if (!months.length || typeof window.Chart === 'undefined') {
+            barCanvas.classList.add('hidden');
+            barEmpty.classList.remove('hidden');
+          } else {
+            barCanvas.classList.remove('hidden');
+            barEmpty.classList.add('hidden');
+            var mNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            charts.monthly = new window.Chart(barCanvas, {
+              type: 'bar',
+              data: {
+                labels: months.map(function (ym) {
+                  var p = ym.split('-');
+                  return mNames[parseInt(p[1], 10) - 1] + '/' + p[0].slice(2);
+                }),
+                datasets: [
+                  { label: 'Entradas', data: months.map(function (ym) { return monthly[ym].income; }), backgroundColor: '#10b981', borderRadius: 6 },
+                  { label: 'Saídas', data: months.map(function (ym) { return monthly[ym].expense; }), backgroundColor: '#f43f5e', borderRadius: 6 }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  x: { grid: { display: false }, ticks: { color: textColor } },
+                  y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                },
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + formatBRL(ctx.raw); } } }
+                }
+              }
+            });
+          }
+        } catch (err) {
+          console.error('Erro ao renderizar gráficos:', err);
         }
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(deduct ? 'Aporte registrado e descontado do saldo!' : 'Aporte registrado!');
-      }
-    }
-
-    function openRedeemInvModal(id) {
-      const inv = state.investments.find(i => i.id === id);
-      if (!inv) return;
-      openModal(
-        `Resgatar ${inv.name}`,
-        `
-          <div class="space-y-3">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Saldo atual disponível no ativo: <strong>${formatBRL(inv.current)}</strong></p>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor do Resgate (R$)</label>
-              <input type="number" id="modalRedeemValue" step="0.01" min="0.01" max="${inv.current}" value="${inv.current}" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
-              <input type="date" id="modalRedeemDate" value="${getTodayISO()}" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 cursor-pointer">
-              <input type="checkbox" id="modalRedeemCredit" checked class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
-              <span class="text-xs text-slate-700 dark:text-slate-300">Creditar no saldo automaticamente (gerar Entrada em <strong>Resgate de Investimentos</strong>)</span>
-            </label>
-          </div>
-        `,
-        `
-          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancelar</button>
-          <button onclick="saveRedeemInv('${id}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Confirmar Resgate</button>
-        `
-      );
-    }
-
-    function saveRedeemInv(id) {
-      const val = parseFloat(document.getElementById('modalRedeemValue').value);
-      const date = document.getElementById('modalRedeemDate').value || getTodayISO();
-      const credit = document.getElementById('modalRedeemCredit').checked;
-      if (isNaN(val) || val <= 0) return;
-
-      const inv = state.investments.find(i => i.id === id);
-      if (inv) {
-        const redeemAmount = Math.min(val, inv.current);
-        const ratio = inv.current > 0 ? redeemAmount / inv.current : 1;
-        inv.applied = Math.max(0, inv.applied * (1 - ratio));
-        inv.current = Math.max(0, inv.current - redeemAmount);
-
-        if (inv.current < 0.01) {
-          state.investments = state.investments.filter(i => i.id !== id);
-        }
-
-        if (credit) {
-          const rescueCatId = ensureSystemCategory('cat_resgate', 'Resgate de Investimentos', 'income', '#0ea5e9');
-          state.transactions.push({
-            id: generateId('tx'),
-            type: 'income',
-            description: `Resgate: ${inv.name}`,
-            amount: redeemAmount,
-            categoryId: rescueCatId,
-            date,
-          });
-        }
-
-        saveState();
-        closeModal();
-        renderAll();
-        showToast(credit ? 'Resgate creditado no seu saldo!' : 'Resgate registrado!');
-      }
-    }
-
-    function openUpdateInvModal(id) {
-      const inv = state.investments.find(i => i.id === id);
-      if (!inv) return;
-      openModal(
-        `Atualizar Cotação — ${inv.name}`,
-        `
-          <div class="space-y-2">
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400">Novo Valor Atual de Mercado (R$)</label>
-            <input type="number" id="modalInvNewValue" step="0.01" min="0" value="${inv.current}" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        `,
-        `
-          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
-          <button onclick="saveUpdatedInv('${id}')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Salvar</button>
-        `
-      );
-    }
-
-    function saveUpdatedInv(id) {
-      const val = parseFloat(document.getElementById('modalInvNewValue').value);
-      if (isNaN(val) || val < 0) return;
-      const inv = state.investments.find(i => i.id === id);
-      if (inv) {
-        inv.current = val;
-        saveState();
-        closeModal();
-        renderAll();
-        showToast('Valor atualizado!');
-      }
-    }
-
-    function deleteInvestment(id) {
-      state.investments = state.investments.filter(i => i.id !== id);
-      saveState();
-      renderAll();
-      showToast('Ativo removido.');
-    }
-
-    // =========================================================================
-    // RENDERIZAÇÃO
-    // =========================================================================
-    function populatePeriodFilter() {
-      const select = document.getElementById('dashboardPeriodFilter');
-      const currentVal = select.value;
-      const periods = new Set();
-      state.transactions.forEach(t => {
-        if (t.date) periods.add(t.date.slice(0, 7)); // YYYY-MM
-      });
-      const sorted = Array.from(periods).sort().reverse();
-
-      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      let optionsHTML = '<option value="all">Todos os períodos</option>';
-      sorted.forEach(p => {
-        const [y, m] = p.split('-');
-        optionsHTML += `<option value="${p}">${monthNames[parseInt(m, 10) - 1]} / ${y}</option>`;
-      });
-
-      select.innerHTML = optionsHTML;
-      if (Array.from(select.options).some(o => o.value === currentVal)) {
-        select.value = currentVal;
-      }
-    }
-
-    function populateCategorySelects() {
-      const txType = document.getElementById('txType').value;
-      const txCatSelect = document.getElementById('txCategory');
-      const filterCatSelect = document.getElementById('filterCategory');
-      const prevFilter = filterCatSelect.value;
-
-      // Select do formulário (prioriza tipo selecionado)
-      const filteredForForm = state.categories.filter(c => c.type === txType || c.type === 'both');
-      txCatSelect.innerHTML = filteredForForm
-        .map(c => `<option value="${c.id}">${c.name}</option>`)
-        .join('');
-
-      // Select do filtro (todas)
-      filterCatSelect.innerHTML = '<option value="all">Todas as categorias</option>' +
-        state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      if (Array.from(filterCatSelect.options).some(o => o.value === prevFilter)) {
-        filterCatSelect.value = prevFilter;
-      }
-    }
-
-    function renderDashboard() {
-      populatePeriodFilter();
-      const period = document.getElementById('dashboardPeriodFilter').value;
-      const filteredTx = period === 'all'
-        ? state.transactions
-        : state.transactions.filter(t => t.date && t.date.startsWith(period));
-
-      // Banner de boas-vindas
-      const emptyBanner = document.getElementById('emptyDashboardBanner');
-      if (state.transactions.length === 0 && state.investments.length === 0) {
-        emptyBanner.classList.remove('hidden');
-      } else {
-        emptyBanner.classList.add('hidden');
       }
 
-      // Totais
-      const income = filteredTx.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-      const expense = filteredTx.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-      const balance = income - expense;
-      const totalInv = state.investments.reduce((sum, i) => sum + i.current, 0);
-      const globalIncome = state.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-      const globalExpense = state.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-      const netWorth = (globalIncome - globalExpense) + totalInv;
+      function renderTransactions() {
+        var search = (document.getElementById('filterSearch').value || '').toLowerCase();
+        var typeF = document.getElementById('filterType').value;
+        var catF = document.getElementById('filterCategory').value;
+        var tbody = document.getElementById('transactionsTableBody');
 
-      const balEl = document.getElementById('dashBalance');
-      balEl.textContent = formatBRL(balance);
-      balEl.className = `text-2xl font-bold mt-3 ${balance < 0 ? 'text-rose-500' : ''}`;
-      document.getElementById('dashIncome').textContent = formatBRL(income);
-      document.getElementById('dashExpense').textContent = formatBRL(expense);
-      document.getElementById('dashInvestments').textContent = formatBRL(totalInv);
-      document.getElementById('dashNetWorth').textContent = formatBRL(netWorth);
-
-      // Últimos 6 lançamentos
-      const recentEl = document.getElementById('recentTransactionsList');
-      const recent = [...filteredTx].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-      if (recent.length === 0) {
-        recentEl.innerHTML = '<p class="py-6 text-center text-sm text-slate-400">Nenhum lançamento encontrado neste período.</p>';
-      } else {
-        recentEl.innerHTML = recent.map(tx => {
-          const cat = getCategoryById(tx.categoryId);
-          const isInc = tx.type === 'income';
-          return `
-            <div class="py-3 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
-                <div class="min-w-0">
-                  <p class="text-sm font-medium truncate">${tx.description}</p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${cat.name} • ${formatDateBR(tx.date)}</p>
-                </div>
-              </div>
-              <span class="text-sm font-semibold shrink-0 ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                ${isInc ? '+' : '-'} ${formatBRL(tx.amount)}
-              </span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      renderDashboardCharts(filteredTx);
-    }
-
-    function renderDashboardCharts(filteredTx) {
-      const isDark = state.theme === 'dark';
-      const textColor = isDark ? '#94a3b8' : '#475569';
-      const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(15, 23, 42, 0.06)';
-
-      // 1. Gráfico de Rosca: Despesas por Categoria
-      const expByCat = {};
-      filteredTx.filter(t => t.type === 'expense').forEach(t => {
-        expByCat[t.categoryId] = (expByCat[t.categoryId] || 0) + t.amount;
-      });
-      const catIds = Object.keys(expByCat);
-      const expCanvas = document.getElementById('expenseCategoryChart');
-      const expEmpty = document.getElementById('expenseChartEmpty');
-
-      if (charts.expenseCategory) charts.expenseCategory.destroy();
-
-      if (catIds.length === 0) {
-        expCanvas.classList.add('hidden');
-        expEmpty.classList.remove('hidden');
-      } else {
-        expCanvas.classList.remove('hidden');
-        expEmpty.classList.add('hidden');
-        charts.expenseCategory = new Chart(expCanvas, {
-          type: 'doughnut',
-          data: {
-            labels: catIds.map(id => getCategoryById(id).name),
-            datasets: [{
-              data: catIds.map(id => expByCat[id]),
-              backgroundColor: catIds.map(id => getCategoryById(id).color),
-              borderWidth: 0,
-              hoverOffset: 6,
-            }],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { color: textColor, boxWidth: 12, padding: 14, font: { family: 'Inter', size: 12 } },
-              },
-              tooltip: {
-                callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.raw)}` },
-              },
-            },
-          },
-        });
-      }
-
-      // 2. Gráfico de Barras: Entradas vs Saídas por Mês
-      const monthly = {};
-      state.transactions.forEach(t => {
-        if (!t.date) return;
-        const ym = t.date.slice(0, 7);
-        if (!monthly[ym]) monthly[ym] = { income: 0, expense: 0 };
-        monthly[ym][t.type] += t.amount;
-      });
-      const months = Object.keys(monthly).sort().slice(-6);
-      const barCanvas = document.getElementById('monthlyFlowChart');
-      const barEmpty = document.getElementById('monthlyChartEmpty');
-
-      if (charts.monthlyFlow) charts.monthlyFlow.destroy();
-
-      if (months.length === 0) {
-        barCanvas.classList.add('hidden');
-        barEmpty.classList.remove('hidden');
-      } else {
-        barCanvas.classList.remove('hidden');
-        barEmpty.classList.add('hidden');
-        const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-        charts.monthlyFlow = new Chart(barCanvas, {
-          type: 'bar',
-          data: {
-            labels: months.map(ym => {
-              const [y, m] = ym.split('-');
-              return `${monthNames[parseInt(m, 10) - 1]}/${y.slice(2)}`;
-            }),
-            datasets: [
-              {
-                label: 'Entradas',
-                data: months.map(ym => monthly[ym].income),
-                backgroundColor: '#10b981',
-                borderRadius: 6,
-              },
-              {
-                label: 'Saídas',
-                data: months.map(ym => monthly[ym].expense),
-                backgroundColor: '#f43f5e',
-                borderRadius: 6,
-              },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { grid: { display: false }, ticks: { color: textColor } },
-              y: { grid: { color: gridColor }, ticks: { color: textColor } },
-            },
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { color: textColor, boxWidth: 12, padding: 14 },
-              },
-              tooltip: {
-                callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatBRL(ctx.raw)}` },
-              },
-            },
-          },
-        });
-      }
-    }
-
-    function renderTransactions() {
-      const search = document.getElementById('filterSearch').value.toLowerCase();
-      const typeFilter = document.getElementById('filterType').value;
-      const catFilter = document.getElementById('filterCategory').value;
-
-      const list = state.transactions
-        .filter(t => {
-          if (typeFilter !== 'all' && t.type !== typeFilter) return false;
-          if (catFilter !== 'all' && t.categoryId !== catFilter) return false;
-          if (search && !t.description.toLowerCase().includes(search)) return false;
+        var filtered = state.transactions.filter(function (tx) {
+          if (typeF !== 'all' && tx.type !== typeF) return false;
+          if (catF !== 'all' && tx.categoryId !== catF) return false;
+          if (search) {
+            var haystack = ((tx.description || '') + ' ' + (tx.note || '')).toLowerCase();
+            if (haystack.indexOf(search) === -1) return false;
+          }
           return true;
-        })
-        .sort((a, b) => b.date.localeCompare(a.date));
+        }).sort(function (a, b) {
+          return (b.date || '').localeCompare(a.date || '');
+        });
 
-      const tbody = document.getElementById('transactionsTableBody');
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Nenhum lançamento encontrado.</td></tr>';
-        return;
-      }
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-sm text-slate-400">Nenhum lançamento encontrado com esses filtros.</td></tr>';
+          return;
+        }
 
-      tbody.innerHTML = list.map(tx => {
-        const cat = getCategoryById(tx.categoryId);
-        const isInc = tx.type === 'income';
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-            <td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400">${formatDateBR(tx.date)}</td>
-            <td class="py-3 px-2 font-medium">${tx.description}</td>
-            <td class="py-3 px-2 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium" style="background-color: ${cat.color}20; color: ${cat.color}">
-                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${cat.color}"></span>
-                ${cat.name}
-              </span>
-            </td>
-            <td class="py-3 px-2 text-right font-semibold whitespace-nowrap ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-              ${isInc ? '+' : '-'} ${formatBRL(tx.amount)}
-            </td>
-            <td class="py-3 px-2 text-right">
-              <button onclick="deleteTransaction('${tx.id}')" title="Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderCategories() {
-      const totalExpense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-      const totalIncome = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-
-      const grid = document.getElementById('categoriesGrid');
-      grid.innerHTML = state.categories.map(cat => {
-        const catTx = state.transactions.filter(t => t.categoryId === cat.id);
-        const sum = catTx.reduce((s, t) => s + t.amount, 0);
-        const baseTotal = cat.type === 'income' ? totalIncome : totalExpense;
-        const pct = baseTotal > 0 ? Math.min(100, (sum / baseTotal) * 100) : 0;
-        const typeLabel = cat.type === 'income' ? 'Entrada' : cat.type === 'expense' ? 'Saída' : 'Ambos';
-
-        return `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <span class="w-3.5 h-3.5 rounded-full" style="background-color: ${cat.color}"></span>
-                <span class="font-semibold text-sm">${cat.name}</span>
-                <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${typeLabel}</span>
-              </div>
-              ${!cat.isDefault ? `
-                <button onclick="deleteCategory('${cat.id}')" title="Excluir categoria" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-              ` : ''}
-            </div>
-            <div class="flex items-baseline justify-between text-sm">
-              <span class="font-bold">${formatBRL(sum)}</span>
-              <span class="text-xs text-slate-500 dark:text-slate-400">${pct.toFixed(1)}% (${catTx.length} lanç.)</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${cat.color}"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderInvestments() {
-      const totalApplied = state.investments.reduce((s, i) => s + i.applied, 0);
-      const totalCurrent = state.investments.reduce((s, i) => s + i.current, 0);
-      const diff = totalCurrent - totalApplied;
-      const pct = totalApplied > 0 ? (diff / totalApplied) * 100 : 0;
-
-      document.getElementById('invTotalApplied').textContent = formatBRL(totalApplied);
-      document.getElementById('invTotalCurrent').textContent = formatBRL(totalCurrent);
-      const yieldEl = document.getElementById('invTotalYield');
-      yieldEl.textContent = `${diff >= 0 ? '+' : ''}${formatBRL(diff)} (${diff >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
-      yieldEl.className = `text-2xl font-bold mt-2 ${diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-
-      // Tabela de Ativos
-      const tbody = document.getElementById('investmentsTableBody');
-      if (state.investments.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhum ativo cadastrado na carteira.</td></tr>';
-      } else {
-        tbody.innerHTML = state.investments.map(inv => {
-          const d = inv.current - inv.applied;
-          const p = inv.applied > 0 ? (d / inv.applied) * 100 : 0;
-          const pos = d >= 0;
-          return `
-            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-              <td class="py-3 px-2 font-medium">
-                <div>${inv.name}</div>
-                <div class="text-xs text-slate-400">${formatDateBR(inv.date)}</div>
-              </td>
-              <td class="py-3 px-2">
-                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${inv.assetClass}</span>
-              </td>
-              <td class="py-3 px-2 text-right">${formatBRL(inv.applied)}</td>
-              <td class="py-3 px-2 text-right font-semibold">${formatBRL(inv.current)}</td>
-              <td class="py-3 px-2 text-right font-semibold ${pos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                ${pos ? '+' : ''}${formatBRL(d)} <span class="text-xs font-normal">(${pos ? '+' : ''}${p.toFixed(1)}%)</span>
-              </td>
-              <td class="py-3 px-2 text-right whitespace-nowrap space-x-1">
-                <button onclick="openAporteInvModal('${inv.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition-colors">+ Aporte</button>
-                <button onclick="openRedeemInvModal('${inv.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors">Resgatar</button>
-                <button onclick="openUpdateInvModal('${inv.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cotação</button>
-                <button onclick="deleteInvestment('${inv.id}')" title="Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors align-middle">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                </button>
-              </td>
-            </tr>
-          `;
+        tbody.innerHTML = filtered.map(function (tx) {
+          var cat = getCategoryById(tx.categoryId);
+          var isInc = tx.type === 'income';
+          return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
+            '<td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400">' + formatDateBR(tx.date) + '</td>' +
+            '<td class="py-3 px-2">' +
+              '<div class="font-medium">' + escapeHtml(tx.description) + '</div>' +
+              (tx.note ? '<div class="text-xs text-slate-400">' + escapeHtml(tx.note) + '</div>' : '') +
+            '</td>' +
+            '<td class="py-3 px-2 whitespace-nowrap">' +
+              '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800">' +
+                '<span class="w-2 h-2 rounded-full" style="background-color:' + escapeHtml(cat.color) + '"></span>' +
+                escapeHtml(cat.name) +
+              '</span>' +
+            '</td>' +
+            '<td class="py-3 px-2 whitespace-nowrap text-right font-semibold ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
+              (isInc ? '+' : '-') + ' ' + formatBRL(tx.amount) +
+            '</td>' +
+            '<td class="py-3 px-2 whitespace-nowrap text-right">' +
+              '<div class="inline-flex items-center gap-1.5">' +
+                '<button type="button" data-action="edit-tx" data-id="' + escapeHtml(tx.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">Editar</button>' +
+                '<button type="button" data-action="delete-tx" data-id="' + escapeHtml(tx.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Excluir</button>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
         }).join('');
       }
 
-      // Gráfico de Alocação
-      const byClass = {};
-      state.investments.forEach(i => {
-        byClass[i.assetClass] = (byClass[i.assetClass] || 0) + i.current;
-      });
-      const classes = Object.keys(byClass);
-      const canvas = document.getElementById('investmentAllocationChart');
-      const empty = document.getElementById('invChartEmpty');
-      const isDark = state.theme === 'dark';
-      const palette = ['#6366f1', '#10b981', '#06b6d4', '#f59e0b', '#ec4899', '#8b5cf6', '#64748b'];
+      function renderCategories() {
+        var grid = document.getElementById('categoriesGrid');
+        if (!grid) return;
 
-      if (charts.investmentAllocation) charts.investmentAllocation.destroy();
+        grid.innerHTML = state.categories.map(function (cat) {
+          var txs = state.transactions.filter(function (t) { return t.categoryId === cat.id; });
+          var total = txs.reduce(function (s, t) { return s + t.amount; }, 0);
+          var isInc = cat.type === 'income';
 
-      if (classes.length === 0) {
-        canvas.classList.add('hidden');
-        empty.classList.remove('hidden');
-      } else {
-        canvas.classList.remove('hidden');
-        empty.classList.add('hidden');
-        charts.investmentAllocation = new Chart(canvas, {
-          type: 'doughnut',
-          data: {
-            labels: classes,
-            datasets: [{
-              data: classes.map(c => byClass[c]),
-              backgroundColor: classes.map((_, idx) => palette[idx % palette.length]),
-              borderWidth: 0,
-              hoverOffset: 6,
-            }],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { color: isDark ? '#94a3b8' : '#475569', boxWidth: 12, padding: 12 },
+          return '<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">' +
+            '<div class="flex items-center gap-3 min-w-0">' +
+              '<span class="w-4 h-4 rounded-full shrink-0" style="background-color:' + escapeHtml(cat.color) + '"></span>' +
+              '<div class="min-w-0">' +
+                '<p class="font-semibold text-sm truncate">' + escapeHtml(cat.name) + '</p>' +
+                '<div class="flex items-center gap-2 mt-0.5">' +
+                  '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ' + (isInc ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400') + '">' +
+                    (isInc ? 'Entrada' : 'Saída') +
+                  '</span>' +
+                  '<span class="text-xs text-slate-400">' + txs.length + ' lanç. • ' + formatBRL(total) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            (cat.isDefault
+              ? '<span class="text-[11px] text-slate-400 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0">Padrão</span>'
+              : '<button type="button" data-action="delete-cat" data-id="' + escapeHtml(cat.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer shrink-0">Excluir</button>'
+            ) +
+          '</div>';
+        }).join('');
+      }
+
+      function renderInvestments() {
+        var totalApplied = state.investments.reduce(function (s, i) { return s + i.applied; }, 0);
+        var totalCurrent = state.investments.reduce(function (s, i) { return s + i.current; }, 0);
+        var totalYield = totalCurrent - totalApplied;
+        var yieldPct = totalApplied > 0 ? (totalYield / totalApplied) * 100 : 0;
+
+        document.getElementById('invTotalApplied').textContent = formatBRL(totalApplied);
+        document.getElementById('invTotalCurrent').textContent = formatBRL(totalCurrent);
+
+        var yieldEl = document.getElementById('invTotalYield');
+        var sign = totalYield >= 0 ? '+' : '';
+        yieldEl.textContent = sign + formatBRL(totalYield) + ' (' + sign + yieldPct.toFixed(2).replace('.', ',') + '%)';
+        yieldEl.className = 'text-2xl font-bold mt-2 ' + (totalYield >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
+
+        var tbody = document.getElementById('investmentsTableBody');
+        if (!state.investments.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-sm text-slate-400">Nenhum investimento cadastrado ainda.</td></tr>';
+        } else {
+          tbody.innerHTML = state.investments.map(function (inv) {
+            var diff = inv.current - inv.applied;
+            var pct = inv.applied > 0 ? (diff / inv.applied) * 100 : 0;
+            var s = diff >= 0 ? '+' : '';
+            return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
+              '<td class="py-3 px-2">' +
+                '<div class="font-medium">' + escapeHtml(inv.name) + '</div>' +
+                '<div class="text-xs text-slate-400">' + formatDateBR(inv.date) + '</div>' +
+              '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap">' +
+                '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">' + escapeHtml(inv.assetClass) + '</span>' +
+              '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap text-right">' + formatBRL(inv.applied) + '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap text-right font-semibold">' + formatBRL(inv.current) + '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap text-right font-medium ' + (diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
+                s + formatBRL(diff) + ' <span class="text-xs">(' + s + pct.toFixed(1).replace('.', ',') + '%)</span>' +
+              '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap text-right">' +
+                '<div class="inline-flex items-center gap-1">' +
+                  '<button type="button" data-action="inv-aporte" data-id="' + escapeHtml(inv.id) + '" class="px-2 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 cursor-pointer">+ Aporte</button>' +
+                  '<button type="button" data-action="inv-resgate" data-id="' + escapeHtml(inv.id) + '" class="px-2 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 cursor-pointer">Resgatar</button>' +
+                  '<button type="button" data-action="inv-update" data-id="' + escapeHtml(inv.id) + '" class="px-2 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">Atualizar</button>' +
+                  '<button type="button" data-action="inv-delete" data-id="' + escapeHtml(inv.id) + '" class="px-2 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Excluir</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        // Gráfico de Alocação e Gráfico de Evolução Patrimonial
+        try {
+          var isDark = state.theme === 'dark';
+          var textColor = isDark ? '#94a3b8' : '#475569';
+          var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
+
+          // 1. Alocação por Classe
+          var byClass = {};
+          state.investments.forEach(function (i) {
+            byClass[i.assetClass] = (byClass[i.assetClass] || 0) + i.current;
+          });
+          var classes = Object.keys(byClass);
+          var canvas = document.getElementById('investmentAllocationChart');
+          var empty = document.getElementById('invChartEmpty');
+          var palette = ['#6366f1', '#10b981', '#06b6d4', '#f59e0b', '#ec4899', '#8b5cf6'];
+
+          if (charts.allocation) { charts.allocation.destroy(); charts.allocation = null; }
+
+          if (!classes.length || typeof window.Chart === 'undefined') {
+            canvas.classList.add('hidden');
+            empty.classList.remove('hidden');
+          } else {
+            canvas.classList.remove('hidden');
+            empty.classList.add('hidden');
+            charts.allocation = new window.Chart(canvas, {
+              type: 'doughnut',
+              data: {
+                labels: classes,
+                datasets: [{
+                  data: classes.map(function (c) { return byClass[c]; }),
+                  backgroundColor: classes.map(function (_, idx) { return palette[idx % palette.length]; }),
+                  borderWidth: 0
+                }]
               },
-              tooltip: {
-                callbacks: { label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.raw)}` },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + formatBRL(ctx.raw); } } }
+                }
+              }
+            });
+          }
+
+          // 2. Evolução Patrimonial (acumulado por mês)
+          var evoCanvas = document.getElementById('investmentEvolutionChart');
+          var evoEmpty = document.getElementById('invEvolutionEmpty');
+          if (charts.evolution) { charts.evolution.destroy(); charts.evolution = null; }
+
+          if (!state.investments.length || typeof window.Chart === 'undefined') {
+            evoCanvas.classList.add('hidden');
+            evoEmpty.classList.remove('hidden');
+          } else {
+            evoCanvas.classList.remove('hidden');
+            evoEmpty.classList.add('hidden');
+
+            var byMonth = {};
+            state.investments.forEach(function (i) {
+              var ym = (i.date && i.date.length >= 7) ? i.date.slice(0, 7) : getTodayISO().slice(0, 7);
+              if (!byMonth[ym]) byMonth[ym] = { applied: 0, current: 0 };
+              byMonth[ym].applied += i.applied;
+              byMonth[ym].current += i.current;
+            });
+
+            var sortedMonths = Object.keys(byMonth).sort();
+            var mNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            var labels = [];
+            var accApplied = [];
+            var accCurrent = [];
+            var sumA = 0;
+            var sumC = 0;
+
+            if (sortedMonths.length === 1) {
+              labels.push('Início');
+              accApplied.push(0);
+              accCurrent.push(0);
+            }
+
+            sortedMonths.forEach(function (ym) {
+              sumA += byMonth[ym].applied;
+              sumC += byMonth[ym].current;
+              var p = ym.split('-');
+              labels.push(mNames[parseInt(p[1], 10) - 1] + '/' + p[0].slice(2));
+              accApplied.push(sumA);
+              accCurrent.push(sumC);
+            });
+
+            charts.evolution = new window.Chart(evoCanvas, {
+              type: 'line',
+              data: {
+                labels: labels,
+                datasets: [
+                  {
+                    label: 'Patrimônio Atual',
+                    data: accCurrent,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                  },
+                  {
+                    label: 'Total Aplicado',
+                    data: accApplied,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'transparent',
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    pointHoverRadius: 5
+                  }
+                ]
               },
-            },
-          },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                  x: { grid: { display: false }, ticks: { color: textColor } },
+                  y: { grid: { color: gridColor }, ticks: { color: textColor } }
+                },
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + formatBRL(ctx.raw); } } }
+                }
+              }
+            });
+          }
+        } catch (err) {
+          console.error('Erro nos gráficos de investimentos:', err);
+        }
+      }
+
+      function renderAll() {
+        populateCategorySelects();
+        if (activeTab === 'dashboard') renderDashboard();
+        if (activeTab === 'transactions') renderTransactions();
+        if (activeTab === 'categories') renderCategories();
+        if (activeTab === 'investments') renderInvestments();
+      }
+
+      // =========================================================================
+      // AÇÕES DE INVESTIMENTOS (APORTE / RESGATE / ATUALIZAR)
+      // =========================================================================
+      function openAporteModal(id) {
+        var inv = state.investments.find(function (i) { return i.id === id; });
+        if (!inv) return;
+        openGenericModal(
+          'Novo Aporte — ' + inv.name,
+          '<div class="space-y-3">' +
+            '<div><label class="block text-xs font-medium mb-1">Valor do Aporte (R$)</label>' +
+            '<input type="number" id="modalAporteVal" step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalAporteDeduct" checked class="w-4 h-4 rounded" />' +
+            '<span class="text-xs">Descontar do saldo (saída em Investimentos)</span></label></div>',
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="confirm-aporte" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Confirmar Aporte</button>'
+        );
+      }
+
+      function openResgateModal(id) {
+        var inv = state.investments.find(function (i) { return i.id === id; });
+        if (!inv) return;
+        openGenericModal(
+          'Resgatar — ' + inv.name,
+          '<div class="space-y-3">' +
+            '<p class="text-xs">Saldo atual do ativo: <strong>' + formatBRL(inv.current) + '</strong></p>' +
+            '<div><label class="block text-xs font-medium mb-1">Valor do Resgate (R$)</label>' +
+            '<input type="number" id="modalResgateVal" step="0.01" min="0.01" max="' + inv.current + '" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalResgateCredit" checked class="w-4 h-4 rounded" />' +
+            '<span class="text-xs">Creditar no saldo (entrada em Resgate de Investimento)</span></label></div>',
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="confirm-resgate" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">Confirmar Resgate</button>'
+        );
+      }
+
+      function openUpdateInvModal(id) {
+        var inv = state.investments.find(function (i) { return i.id === id; });
+        if (!inv) return;
+        openGenericModal(
+          'Atualizar Valor — ' + inv.name,
+          '<div><label class="block text-xs font-medium mb-1">Novo Valor Atual (R$)</label>' +
+            '<input type="number" id="modalUpdateInvVal" step="0.01" min="0" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>',
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="confirm-inv-update" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Salvar</button>'
+        );
+      }
+
+      // =========================================================================
+      // BACKUP E DADOS DE EXEMPLO
+      // =========================================================================
+      function exportBackup() {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'finanflow-backup-' + getTodayISO() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON exportado!');
+      }
+
+      function loadDemoData() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var prev = new Date(y, now.getMonth() - 1, 10);
+        var py = prev.getFullYear();
+        var pm = String(prev.getMonth() + 1).padStart(2, '0');
+
+        state.transactions = [
+          { id: genId('tx'), type: 'income', description: 'Salário Mensal', amount: 5500, categoryId: 'cat_salario', date: y + '-' + m + '-05', note: '' },
+          { id: genId('tx'), type: 'expense', description: 'Aluguel e Condomínio', amount: 1850, categoryId: 'cat_obrig', date: y + '-' + m + '-06', note: '' },
+          { id: genId('tx'), type: 'expense', description: 'Supermercado', amount: 820, categoryId: 'cat_alim', date: y + '-' + m + '-08', note: '' },
+          { id: genId('tx'), type: 'expense', description: 'Assinaturas e Internet', amount: 179.90, categoryId: 'cat_assin', date: y + '-' + m + '-10', note: '' },
+          { id: genId('tx'), type: 'expense', description: 'Aporte: Tesouro Selic 2029', amount: 1000, categoryId: 'cat_invest', date: y + '-' + m + '-11', note: 'Descontado automaticamente' },
+          { id: genId('tx'), type: 'income', description: 'Projeto Freelance', amount: 900, categoryId: 'cat_freelance', date: y + '-' + m + '-14', note: '' },
+          { id: genId('tx'), type: 'income', description: 'Salário Mês Anterior', amount: 5500, categoryId: 'cat_salario', date: py + '-' + pm + '-05', note: '' },
+          { id: genId('tx'), type: 'expense', description: 'Despesas Mês Anterior', amount: 2740, categoryId: 'cat_obrig', date: py + '-' + pm + '-08', note: '' }
+        ];
+
+        state.investments = [
+          { id: genId('inv'), name: 'Tesouro Selic 2029', assetClass: 'Tesouro', applied: 5000, current: 5420, date: py + '-' + pm + '-02' },
+          { id: genId('inv'), name: 'CDB 115% CDI', assetClass: 'Renda Fixa', applied: 3500, current: 3780, date: y + '-' + m + '-03' },
+          { id: genId('inv'), name: 'HGLG11', assetClass: 'FIIs', applied: 2000, current: 2140, date: y + '-' + m + '-07' }
+        ];
+
+        saveState();
+        renderAll();
+        showToast('Dados de exemplo carregados!');
+      }
+
+      // =========================================================================
+      // DELEGAÇÃO GLOBAL DE CLIQUES E FORMULÁRIOS
+      // =========================================================================
+      function bindEvents() {
+        // Delegação de cliques para TODOS os botões data-action
+        document.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-action]');
+          if (!btn) return;
+
+          var action = btn.getAttribute('data-action');
+          var id = btn.getAttribute('data-id');
+
+          if (action === 'switch-tab') {
+            switchTab(btn.getAttribute('data-tab'));
+          } else if (action === 'toggle-mobile-sidebar') {
+            toggleMobileSidebar(false);
+          } else if (action === 'close-mobile-sidebar') {
+            toggleMobileSidebar(true);
+          } else if (action === 'toggle-theme') {
+            toggleTheme();
+          } else if (action === 'open-tx-modal') {
+            openTxModal(null);
+          } else if (action === 'edit-tx') {
+            openTxModal(id);
+          } else if (action === 'delete-tx') {
+            state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Lançamento excluído.');
+          } else if (action === 'set-tx-type') {
+            setTxType(btn.getAttribute('data-type'));
+          } else if (action === 'delete-cat') {
+            state.categories = state.categories.filter(function (c) { return c.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Categoria excluída.');
+          } else if (action === 'inv-aporte') {
+            openAporteModal(id);
+          } else if (action === 'confirm-aporte') {
+            var valA = parseFloat(document.getElementById('modalAporteVal').value);
+            var deduct = document.getElementById('modalAporteDeduct').checked;
+            var invA = state.investments.find(function (i) { return i.id === id; });
+            if (!invA || isNaN(valA) || valA <= 0) return;
+            invA.applied += valA;
+            invA.current += valA;
+            if (deduct) {
+              state.transactions.push({
+                id: genId('tx'),
+                type: 'expense',
+                description: 'Aporte: ' + invA.name,
+                amount: valA,
+                categoryId: 'cat_invest',
+                date: getTodayISO(),
+                note: 'Aporte em investimento'
+              });
+            }
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast('Aporte registrado!');
+          } else if (action === 'inv-resgate') {
+            openResgateModal(id);
+          } else if (action === 'confirm-resgate') {
+            var valR = parseFloat(document.getElementById('modalResgateVal').value);
+            var credit = document.getElementById('modalResgateCredit').checked;
+            var invR = state.investments.find(function (i) { return i.id === id; });
+            if (!invR || isNaN(valR) || valR <= 0) return;
+            var ratio = invR.current > 0 ? Math.min(1, valR / invR.current) : 1;
+            invR.current = Math.max(0, invR.current - valR);
+            invR.applied = Math.max(0, invR.applied * (1 - ratio));
+            if (invR.current <= 0.009) {
+              state.investments = state.investments.filter(function (i) { return i.id !== id; });
+            }
+            if (credit) {
+              state.transactions.push({
+                id: genId('tx'),
+                type: 'income',
+                description: 'Resgate: ' + invR.name,
+                amount: valR,
+                categoryId: 'cat_resgate',
+                date: getTodayISO(),
+                note: 'Resgate de investimento'
+              });
+            }
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast('Resgate realizado!');
+          } else if (action === 'inv-update') {
+            openUpdateInvModal(id);
+          } else if (action === 'confirm-inv-update') {
+            var valU = parseFloat(document.getElementById('modalUpdateInvVal').value);
+            var invU = state.investments.find(function (i) { return i.id === id; });
+            if (!invU || isNaN(valU) || valU < 0) return;
+            invU.current = valU;
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast('Valor atualizado!');
+          } else if (action === 'inv-delete') {
+            state.investments = state.investments.filter(function (i) { return i.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Ativo excluído.');
+          } else if (action === 'open-cloud-modal') {
+            openCloudModal();
+          } else if (action === 'open-auth-modal') {
+            openAuthModal();
+          } else if (action === 'set-auth-mode') {
+            setAuthMode(btn.getAttribute('data-mode'));
+          } else if (action === 'disconnect-cloud') {
+            localStorage.removeItem(FIREBASE_CFG_KEY);
+            if (cloud.auth) { try { cloud.auth.signOut(); } catch (err) {} }
+            cloud.configured = false;
+            cloud.user = null;
+            updateCloudStatusUI();
+            closeAllModals();
+            showToast('Nuvem desconectada.');
+          } else if (action === 'logout-cloud') {
+            if (cloud.auth) {
+              cloud.auth.signOut().then(function () {
+                closeAllModals();
+                showToast('Você saiu da conta.');
+              });
+            }
+          } else if (action === 'export-backup') {
+            exportBackup();
+          } else if (action === 'trigger-import') {
+            document.getElementById('importFileInput').click();
+          } else if (action === 'load-demo') {
+            loadDemoData();
+          } else if (action === 'confirm-clear') {
+            openGenericModal(
+              'Limpar todos os dados?',
+              '<p>Isso apagará todos os lançamentos, investimentos e categorias personalizadas salvos neste dispositivo.</p>',
+              '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+              '<button type="button" data-action="execute-clear" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sim, limpar tudo</button>'
+            );
+          } else if (action === 'execute-clear') {
+            state.transactions = [];
+            state.investments = [];
+            state.categories = DEFAULT_CATEGORIES.slice();
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast('Todos os dados foram limpos.');
+          } else if (action === 'close-modals') {
+            closeAllModals();
+          }
+        });
+
+        // Filtros
+        document.getElementById('dashboardPeriodFilter').addEventListener('change', renderDashboard);
+        document.getElementById('filterSearch').addEventListener('input', renderTransactions);
+        document.getElementById('filterType').addEventListener('change', renderTransactions);
+        document.getElementById('filterCategory').addEventListener('change', renderTransactions);
+
+        // Importar JSON
+        document.getElementById('importFileInput').addEventListener('change', function (e) {
+          var file = e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              var imp = JSON.parse(ev.target.result);
+              if (!Array.isArray(imp.transactions)) throw new Error('inválido');
+              state.transactions = imp.transactions;
+              state.categories = Array.isArray(imp.categories) && imp.categories.length ? imp.categories : DEFAULT_CATEGORIES.slice();
+              state.investments = Array.isArray(imp.investments) ? imp.investments : [];
+              ensureDefaultCategories();
+              saveState();
+              renderAll();
+              showToast('Backup importado com sucesso!');
+            } catch (err) {
+              showToast('Arquivo JSON inválido.', 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        // Formulário Lançamento (Criar/Editar)
+        document.getElementById('txForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var editId = document.getElementById('txEditId').value;
+          var obj = {
+            id: editId || genId('tx'),
+            type: document.getElementById('txType').value,
+            description: document.getElementById('txDesc').value.trim(),
+            amount: parseFloat(document.getElementById('txAmount').value),
+            categoryId: document.getElementById('txCategory').value,
+            date: document.getElementById('txDate').value,
+            note: document.getElementById('txNote').value.trim()
+          };
+          if (!obj.description || isNaN(obj.amount) || obj.amount <= 0) return;
+
+          if (editId) {
+            state.transactions = state.transactions.map(function (t) { return t.id === editId ? obj : t; });
+            showToast('Lançamento atualizado!');
+          } else {
+            state.transactions.push(obj);
+            showToast('Lançamento adicionado!');
+          }
+          saveState();
+          closeAllModals();
+          renderAll();
+        });
+
+        // Formulário Nova Categoria
+        document.getElementById('categoryForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('catName').value.trim();
+          if (!name) return;
+          state.categories.push({
+            id: genId('cat'),
+            name: name,
+            type: document.getElementById('catType').value,
+            color: document.getElementById('catColor').value,
+            isDefault: false
+          });
+          document.getElementById('catName').value = '';
+          saveState();
+          renderAll();
+          showToast('Categoria criada!');
+        });
+
+        // Formulário Novo Investimento
+        document.getElementById('investmentForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('invName').value.trim();
+          var assetClass = document.getElementById('invClass').value;
+          var applied = parseFloat(document.getElementById('invApplied').value);
+          var current = parseFloat(document.getElementById('invCurrent').value);
+          var date = document.getElementById('invDate').value;
+          var deduct = document.getElementById('invDeductBalance').checked;
+
+          if (!name || isNaN(applied) || isNaN(current)) return;
+
+          state.investments.push({
+            id: genId('inv'),
+            name: name,
+            assetClass: assetClass,
+            applied: applied,
+            current: current,
+            date: date
+          });
+
+          if (deduct) {
+            state.transactions.push({
+              id: genId('tx'),
+              type: 'expense',
+              description: 'Investimento: ' + name,
+              amount: applied,
+              categoryId: 'cat_invest',
+              date: date,
+              note: 'Descontado automaticamente ao investir'
+            });
+          }
+
+          document.getElementById('invName').value = '';
+          document.getElementById('invApplied').value = '';
+          document.getElementById('invCurrent').value = '';
+          saveState();
+          renderAll();
+          showToast('Investimento cadastrado!');
+        });
+
+        // Formulário Configurar Nuvem
+        document.getElementById('cloudConfigForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var raw = document.getElementById('firebaseConfigInput').value.trim();
+          try {
+            var cfg = JSON.parse(raw);
+            if (!cfg.apiKey || !cfg.projectId) throw new Error('missing');
+            localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg));
+            initFirebaseFromStorage();
+            closeAllModals();
+            showToast('Nuvem configurada! Agora clique em Entrar / Criar Conta.');
+          } catch (err) {
+            showToast('JSON do Firebase inválido. Verifique as chaves apiKey e projectId.', 'error');
+          }
+        });
+
+        // Formulário Auth (Login / Cadastro)
+        document.getElementById('authForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!cloud.auth) {
+            showToast('Configure a nuvem primeiro.', 'error');
+            return;
+          }
+          var mode = document.getElementById('authMode').value;
+          var email = document.getElementById('authEmail').value.trim();
+          var pass = document.getElementById('authPassword').value;
+
+          var promise = mode === 'login'
+            ? cloud.auth.signInWithEmailAndPassword(email, pass)
+            : cloud.auth.createUserWithEmailAndPassword(email, pass);
+
+          promise.then(function () {
+            closeAllModals();
+            showToast(mode === 'login' ? 'Login realizado!' : 'Conta criada com sucesso!');
+          }).catch(function (err) {
+            showToast('Erro de autenticação: ' + (err.message || 'verifique os dados'), 'error');
+          });
         });
       }
-    }
 
-    function renderAll() {
-      populateCategorySelects();
-      if (activeTab === 'dashboard') renderDashboard();
-      if (activeTab === 'transactions') renderTransactions();
-      if (activeTab === 'categories') renderCategories();
-      if (activeTab === 'investments') renderInvestments();
-    }
-
-    // =========================================================================
-    // INICIALIZAÇÃO
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      document.getElementById('txDate').value = getTodayISO();
-      document.getElementById('invDate').value = getTodayISO();
-
-      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
-      document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
-      document.getElementById('invCurrent').addEventListener('input', (e) => {
-        e.target.dataset.touched = 'true';
-      });
-
-      setTxType('expense');
-      switchTab('dashboard');
-      if (typeof window.initFirebaseSync === 'function') {
-        window.initFirebaseSync();
+      // =========================================================================
+      // INICIALIZAÇÃO SEGURA
+      // =========================================================================
+      function init() {
+        loadState();
+        document.getElementById('invDate').value = getTodayISO();
+        bindEvents();
+        switchTab('dashboard');
+        initFirebaseFromStorage();
+        updateCloudStatusUI();
       }
-    });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
   </script>
 </body>
 </html>
