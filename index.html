@@ -287,6 +287,21 @@
             </button>
           </div>
 
+          <!-- Painel de Lançamentos Fixos / Recorrentes -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold">↻</span>
+                <div>
+                  <h2 class="text-sm font-semibold">Fixos e Recorrentes (Mensais)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Entram automaticamente todo mês no dia configurado.</p>
+                </div>
+              </div>
+              <div id="recurringSummary" class="flex flex-wrap items-center gap-2 text-xs font-medium"></div>
+            </div>
+            <div id="recurringList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          </div>
+
           <!-- Filtros de Busca -->
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="text" id="filterSearch" placeholder="Buscar descrição ou observação..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -529,6 +544,22 @@
             <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Observação (opcional)</label>
             <input type="text" id="txNote" placeholder="Detalhes adicionais..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
+
+          <!-- Opção de Recorrência Mensal -->
+          <div id="txRecurringWrapper" class="sm:col-span-2 p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-3">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="txIsRecurring" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-sm font-medium text-indigo-700 dark:text-indigo-300">Repetir todo mês (Fixo / Recorrente)</span>
+            </label>
+            <div id="txRecurringOptions" class="hidden pt-1 space-y-1.5">
+              <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <span>Lançar automaticamente todo dia</span>
+                <input type="number" id="txRecDay" min="1" max="31" value="5" class="w-16 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <span>de cada mês</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Se o dia escolhido ainda não chegou neste mês, o valor entra automaticamente na data.</p>
+            </div>
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -658,6 +689,7 @@
         transactions: [],
         categories: DEFAULT_CATEGORIES.slice(),
         investments: [],
+        recurrences: [],
         theme: 'dark'
       };
 
@@ -788,6 +820,7 @@
             if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
             if (Array.isArray(parsed.categories) && parsed.categories.length) state.categories = parsed.categories;
             if (Array.isArray(parsed.investments)) state.investments = parsed.investments;
+            if (Array.isArray(parsed.recurrences)) state.recurrences = parsed.recurrences;
             if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
           }
         } catch (err) {
@@ -809,6 +842,7 @@
               transactions: state.transactions,
               categories: state.categories,
               investments: state.investments,
+              recurrences: state.recurrences,
               updatedAt: Date.now()
             }, { merge: true }).catch(function (err) {
               console.error('Erro ao sincronizar na nuvem:', err);
@@ -888,6 +922,7 @@
                   if (Array.isArray(data.transactions)) state.transactions = data.transactions;
                   if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
                   if (Array.isArray(data.investments)) state.investments = data.investments;
+                  if (Array.isArray(data.recurrences)) state.recurrences = data.recurrences;
                   ensureDefaultCategories();
                   saveState(true);
                   renderAll();
@@ -954,6 +989,120 @@
       }
 
       // =========================================================================
+      // RECORRÊNCIAS MENSAIS (AUTOMÁTICAS)
+      // =========================================================================
+      function processRecurrences(silent) {
+        if (!Array.isArray(state.recurrences) || !state.recurrences.length) return 0;
+
+        var todayISO = getTodayISO();
+        var todayParts = todayISO.split('-');
+        var curY = parseInt(todayParts[0], 10);
+        var curM = parseInt(todayParts[1], 10) - 1;
+        var generatedCount = 0;
+
+        state.recurrences.forEach(function (rec) {
+          if (!rec.active) return;
+          if (!Array.isArray(rec.generatedMonths)) rec.generatedMonths = [];
+
+          var startStr = rec.startDate || todayISO;
+          var sp = startStr.split('-');
+          var y = parseInt(sp[0], 10);
+          var m = parseInt(sp[1], 10) - 1;
+          var dayPref = Math.min(31, Math.max(1, parseInt(rec.dayOfMonth, 10) || 1));
+
+          // Percorre mês a mês desde a data inicial até o mês atual
+          var safety = 0;
+          while ((y < curY || (y === curY && m <= curM)) && safety < 120) {
+            safety++;
+            var ym = y + '-' + String(m + 1).padStart(2, '0');
+            var lastDayOfMonth = new Date(y, m + 1, 0).getDate();
+            var clampedDay = Math.min(dayPref, lastDayOfMonth);
+            var dueISO = ym + '-' + String(clampedDay).padStart(2, '0');
+
+            // Gera apenas se a data de vencimento já chegou e ainda não foi gerada para esse mês
+            if (dueISO <= todayISO && rec.generatedMonths.indexOf(ym) === -1) {
+              var alreadyExists = state.transactions.some(function (t) {
+                return t.recurrenceId === rec.id && t.recurrenceMonth === ym;
+              });
+              if (!alreadyExists) {
+                state.transactions.push({
+                  id: genId('tx'),
+                  type: rec.type,
+                  description: rec.description,
+                  amount: rec.amount,
+                  categoryId: rec.categoryId,
+                  date: dueISO,
+                  note: rec.note || 'Lançamento recorrente mensal',
+                  recurrenceId: rec.id,
+                  recurrenceMonth: ym
+                });
+                generatedCount++;
+              }
+              rec.generatedMonths.push(ym);
+            }
+
+            m++;
+            if (m > 11) {
+              m = 0;
+              y++;
+            }
+          }
+        });
+
+        if (generatedCount > 0) {
+          saveState();
+          if (!silent) {
+            showToast(generatedCount + (generatedCount === 1 ? ' lançamento recorrente gerado!' : ' lançamentos recorrentes gerados!'));
+          }
+        }
+        return generatedCount;
+      }
+
+      function renderRecurrences() {
+        var listEl = document.getElementById('recurringList');
+        var sumEl = document.getElementById('recurringSummary');
+        if (!listEl || !sumEl) return;
+
+        var activeRecs = state.recurrences.filter(function (r) { return r.active; });
+        var recInc = activeRecs.filter(function (r) { return r.type === 'income'; }).reduce(function (s, r) { return s + r.amount; }, 0);
+        var recExp = activeRecs.filter(function (r) { return r.type === 'expense'; }).reduce(function (s, r) { return s + r.amount; }, 0);
+
+        sumEl.innerHTML =
+          '<span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Entradas fixas: ' + formatBRL(recInc) + '</span>' +
+          '<span class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">Saídas fixas: ' + formatBRL(recExp) + '</span>';
+
+        if (!state.recurrences.length) {
+          listEl.innerHTML = '<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhum gasto ou entrada fixa cadastrada. Ao criar um novo lançamento, marque <strong>"Repetir todo mês"</strong>.</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.recurrences.map(function (rec) {
+          var cat = getCategoryById(rec.categoryId);
+          var isInc = rec.type === 'income';
+          return '<div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between gap-3 ' + (rec.active ? '' : 'opacity-60') + '">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:' + escapeHtml(cat.color) + '"></span>' +
+                '<p class="text-sm font-semibold truncate">' + escapeHtml(rec.description) + '</p>' +
+              '</div>' +
+              '<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">' +
+                'Todo dia <strong>' + String(rec.dayOfMonth).padStart(2, '0') + '</strong> • ' + escapeHtml(cat.name) + (rec.active ? '' : ' • <em>Pausado</em>') +
+              '</p>' +
+              '<p class="text-sm font-bold mt-1 ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
+                (isInc ? '+' : '-') + ' ' + formatBRL(rec.amount) +
+              '</p>' +
+            '</div>' +
+            '<div class="flex flex-col gap-1 shrink-0">' +
+              '<button type="button" data-action="toggle-rec" data-id="' + escapeHtml(rec.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">' +
+                (rec.active ? 'Pausar' : 'Ativar') +
+              '</button>' +
+              '<button type="button" data-action="delete-rec" data-id="' + escapeHtml(rec.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Excluir</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // =========================================================================
       // NAVEGAÇÃO
       // =========================================================================
       function switchTab(tabName) {
@@ -1009,6 +1158,10 @@
       function openTxModal(editId) {
         closeAllModals();
         var title = document.getElementById('txModalTitle');
+        var recWrap = document.getElementById('txRecurringWrapper');
+        var recCheck = document.getElementById('txIsRecurring');
+        var recOpts = document.getElementById('txRecurringOptions');
+        var recDay = document.getElementById('txRecDay');
         document.getElementById('txEditId').value = editId || '';
 
         if (editId) {
@@ -1021,13 +1174,21 @@
           document.getElementById('txDate').value = tx.date;
           document.getElementById('txCategory').value = tx.categoryId;
           document.getElementById('txNote').value = tx.note || '';
+          recWrap.classList.add('hidden');
+          recCheck.checked = false;
+          recOpts.classList.add('hidden');
         } else {
           title.textContent = 'Novo Lançamento';
           setTxType('expense');
+          var today = getTodayISO();
           document.getElementById('txDesc').value = '';
           document.getElementById('txAmount').value = '';
-          document.getElementById('txDate').value = getTodayISO();
+          document.getElementById('txDate').value = today;
           document.getElementById('txNote').value = '';
+          recWrap.classList.remove('hidden');
+          recCheck.checked = false;
+          recOpts.classList.add('hidden');
+          recDay.value = parseInt(today.split('-')[2], 10) || 1;
         }
         document.getElementById('txModal').classList.add('is-open');
       }
@@ -1224,6 +1385,7 @@
       }
 
       function renderTransactions() {
+        renderRecurrences();
         var search = (document.getElementById('filterSearch').value || '').toLowerCase();
         var typeF = document.getElementById('filterType').value;
         var catF = document.getElementById('filterCategory').value;
@@ -1252,7 +1414,10 @@
           return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
             '<td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400">' + formatDateBR(tx.date) + '</td>' +
             '<td class="py-3 px-2">' +
-              '<div class="font-medium">' + escapeHtml(tx.description) + '</div>' +
+              '<div class="font-medium flex items-center gap-1.5">' +
+                '<span>' + escapeHtml(tx.description) + '</span>' +
+                (tx.recurrenceId ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">↻ Mensal</span>' : '') +
+              '</div>' +
               (tx.note ? '<div class="text-xs text-slate-400">' + escapeHtml(tx.note) + '</div>' : '') +
             '</td>' +
             '<td class="py-3 px-2 whitespace-nowrap">' +
@@ -1582,6 +1747,11 @@
           { id: genId('inv'), name: 'HGLG11', assetClass: 'FIIs', applied: 2000, current: 2140, date: y + '-' + m + '-07' }
         ];
 
+        state.recurrences = [
+          { id: genId('rec'), type: 'income', description: 'Salário Mensal', amount: 5500, categoryId: 'cat_salario', dayOfMonth: 5, startDate: y + '-' + m + '-05', active: true, note: 'Salário fixo', generatedMonths: [y + '-' + m] },
+          { id: genId('rec'), type: 'expense', description: 'Aluguel e Condomínio', amount: 1850, categoryId: 'cat_obrig', dayOfMonth: 10, startDate: y + '-' + m + '-10', active: true, note: 'Despesa fixa mensal', generatedMonths: [y + '-' + m] }
+        ];
+
         saveState();
         renderAll();
         showToast('Dados de exemplo carregados!');
@@ -1623,6 +1793,20 @@
             saveState();
             renderAll();
             showToast('Categoria excluída.');
+          } else if (action === 'toggle-rec') {
+            var recT = state.recurrences.find(function (r) { return r.id === id; });
+            if (recT) {
+              recT.active = !recT.active;
+              if (recT.active) processRecurrences(true);
+              saveState();
+              renderAll();
+              showToast(recT.active ? 'Recorrência ativada!' : 'Recorrência pausada.');
+            }
+          } else if (action === 'delete-rec') {
+            state.recurrences = state.recurrences.filter(function (r) { return r.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Recorrência removida (lançamentos antigos mantidos).');
           } else if (action === 'inv-aporte') {
             openAporteModal(id);
           } else if (action === 'confirm-aporte') {
@@ -1728,6 +1912,7 @@
           } else if (action === 'execute-clear') {
             state.transactions = [];
             state.investments = [];
+            state.recurrences = [];
             state.categories = DEFAULT_CATEGORIES.slice();
             saveState();
             closeAllModals();
@@ -1744,6 +1929,26 @@
         document.getElementById('filterType').addEventListener('change', renderTransactions);
         document.getElementById('filterCategory').addEventListener('change', renderTransactions);
 
+        // Checkbox e dia da recorrência no modal de lançamento
+        document.getElementById('txIsRecurring').addEventListener('change', function (e) {
+          var opts = document.getElementById('txRecurringOptions');
+          if (e.target.checked) {
+            opts.classList.remove('hidden');
+            var dVal = document.getElementById('txDate').value;
+            if (dVal && dVal.split('-').length === 3) {
+              document.getElementById('txRecDay').value = parseInt(dVal.split('-')[2], 10) || 1;
+            }
+          } else {
+            opts.classList.add('hidden');
+          }
+        });
+        document.getElementById('txDate').addEventListener('change', function (e) {
+          var dVal = e.target.value;
+          if (dVal && dVal.split('-').length === 3) {
+            document.getElementById('txRecDay').value = parseInt(dVal.split('-')[2], 10) || 1;
+          }
+        });
+
         // Importar JSON
         document.getElementById('importFileInput').addEventListener('change', function (e) {
           var file = e.target.files[0];
@@ -1756,6 +1961,7 @@
               state.transactions = imp.transactions;
               state.categories = Array.isArray(imp.categories) && imp.categories.length ? imp.categories : DEFAULT_CATEGORIES.slice();
               state.investments = Array.isArray(imp.investments) ? imp.investments : [];
+              state.recurrences = Array.isArray(imp.recurrences) ? imp.recurrences : [];
               ensureDefaultCategories();
               saveState();
               renderAll();
@@ -1772,6 +1978,7 @@
         document.getElementById('txForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var editId = document.getElementById('txEditId').value;
+          var isRecurring = !editId && document.getElementById('txIsRecurring').checked;
           var obj = {
             id: editId || genId('tx'),
             type: document.getElementById('txType').value,
@@ -1786,6 +1993,24 @@
           if (editId) {
             state.transactions = state.transactions.map(function (t) { return t.id === editId ? obj : t; });
             showToast('Lançamento atualizado!');
+          } else if (isRecurring) {
+            var dayOfMonth = Math.min(31, Math.max(1, parseInt(document.getElementById('txRecDay').value, 10) || parseInt(obj.date.split('-')[2], 10) || 1));
+            state.recurrences.push({
+              id: genId('rec'),
+              type: obj.type,
+              description: obj.description,
+              amount: obj.amount,
+              categoryId: obj.categoryId,
+              dayOfMonth: dayOfMonth,
+              startDate: obj.date,
+              active: true,
+              note: obj.note,
+              generatedMonths: []
+            });
+            var generated = processRecurrences(true);
+            showToast(generated > 0
+              ? 'Recorrência salva e lançada no mês!'
+              : 'Recorrência salva! Entrará todo dia ' + String(dayOfMonth).padStart(2, '0') + '.');
           } else {
             state.transactions.push(obj);
             showToast('Lançamento adicionado!');
@@ -1899,6 +2124,7 @@
       // =========================================================================
       function init() {
         loadState();
+        processRecurrences(false);
         document.getElementById('invDate').value = getTodayISO();
         bindEvents();
         switchTab('dashboard');
