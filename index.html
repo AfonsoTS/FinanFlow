@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://brapi.dev https://economia.awesomeapi.com.br https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <title>FinanFlow — Controle Financeiro Pessoal</title>
 
   <!-- Fonte Inter -->
@@ -10,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS via CDN (Aviso: em ambiente de produção, o ideal é compilar o CSS via Tailwind CLI/PostCSS) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -25,13 +26,11 @@
     };
   </script>
 
-  <!-- Chart.js (carregamento seguro) -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
-
-  <!-- Firebase Compat SDK (não bloqueante) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+  <!-- Chart.js e Firebase Compat SDK (crossorigin="anonymous" preparado para SRI; gere e adicione integrity="sha384-..." validado se hospedar em produção) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous" defer></script>
 
   <style>
     .modal-backdrop {
@@ -61,42 +60,42 @@
     <div id="mobileSidebarOverlay" data-action="close-mobile-sidebar" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 md:hidden"></div>
 
     <!-- ==================== SIDEBAR ==================== -->
-    <aside id="appSidebar" class="fixed inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+    <aside id="appSidebar" aria-label="Menu principal" class="fixed inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
       <div class="flex items-center justify-between px-5 h-16 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
           <span class="font-bold text-lg tracking-tight">FinanFlow</span>
         </div>
         <div class="flex items-center gap-1">
-          <button type="button" data-action="toggle-theme" title="Alternar tema Claro/Escuro" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <button type="button" data-action="toggle-theme" title="Alternar tema Claro/Escuro" aria-label="Alternar tema claro e escuro" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+            <svg class="w-5 h-5 hidden dark:block" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-5 h-5 block dark:hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
           </button>
-          <button type="button" data-action="close-mobile-sidebar" title="Fechar menu" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
+          <button type="button" data-action="close-mobile-sidebar" title="Fechar menu" aria-label="Fechar menu lateral" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
             ✕
           </button>
         </div>
       </div>
 
-      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Navegação por abas">
         <button type="button" data-action="switch-tab" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
           <span>Visão Geral</span>
         </button>
         <button type="button" data-action="switch-tab" data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
           <span>Lançamentos</span>
         </button>
         <button type="button" data-action="switch-tab" data-tab="categories" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
           <span>Categorias</span>
         </button>
         <button type="button" data-action="switch-tab" data-tab="investments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
           <span>Investimentos</span>
         </button>
       </nav>
@@ -109,20 +108,24 @@
 
         <div class="grid grid-cols-2 gap-2">
           <button type="button" data-action="export-backup" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition-colors cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             <span>Exportar</span>
           </button>
           <button type="button" data-action="trigger-import" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition-colors cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             <span>Importar</span>
           </button>
-          <input type="file" id="importFileInput" accept=".json" class="hidden" />
+          <input type="file" id="importFileInput" accept=".json" aria-label="Importar arquivo de backup JSON" class="hidden" />
         </div>
 
         <div class="flex items-center justify-between pt-1 text-xs">
           <button type="button" data-action="load-demo" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer">Carregar exemplo</button>
           <button type="button" data-action="confirm-clear" class="text-rose-600 dark:text-rose-400 hover:underline font-medium cursor-pointer">Limpar tudo</button>
         </div>
+
+        <p class="text-[11px] leading-relaxed text-slate-400 pt-1 border-t border-slate-200/70 dark:border-slate-800/70">
+          Ao usar nuvem, proteja o Firestore com regras por <code class="text-slate-500 dark:text-slate-300">request.auth.uid</code> (veja em Configurar Nuvem).
+        </p>
       </div>
     </aside>
 
@@ -132,18 +135,18 @@
       <!-- ==================== HEADER MOBILE ==================== -->
       <header class="md:hidden sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 h-14 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <button type="button" data-action="toggle-mobile-sidebar" title="Abrir menu" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <button type="button" data-action="toggle-mobile-sidebar" title="Abrir menu" aria-label="Abrir menu lateral" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
           <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
           <span class="font-bold text-base">FinanFlow</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" data-action="toggle-theme" title="Alternar tema" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
-            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <button type="button" data-action="toggle-theme" title="Alternar tema" aria-label="Alternar tema claro e escuro" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 cursor-pointer">
+            <svg class="w-5 h-5 hidden dark:block" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-5 h-5 block dark:hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
           </button>
           <button type="button" data-action="open-tx-modal" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer">+ Novo</button>
         </div>
@@ -176,6 +179,7 @@
               <p class="text-sm text-slate-500 dark:text-slate-400">Acompanhe seu fluxo financeiro, saldo disponível e evolução patrimonial.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <label for="dashboardPeriodFilter" class="sr-only">Filtrar período da visão geral</label>
               <select id="dashboardPeriodFilter" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <option value="all">Todos os períodos</option>
                 <option value="this_month">Este mês</option>
@@ -195,11 +199,11 @@
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Disponível</span>
                 <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                  <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                 </span>
               </div>
               <p id="dashBalance" class="text-2xl font-bold mt-3">R$ 0,00</p>
-              <p class="text-xs text-slate-400 mt-1">Livre após saídas e aportes</p>
+              <p class="text-xs text-slate-400 mt-1">Acumulado (todo o histórico)</p>
             </div>
 
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
@@ -208,7 +212,7 @@
                 <span class="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">↑</span>
               </div>
               <p id="dashIncome" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-3">R$ 0,00</p>
-              <p class="text-xs text-slate-400 mt-1">Receitas e resgates</p>
+              <p class="text-xs text-slate-400 mt-1">Receitas no período (sem resgates)</p>
             </div>
 
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
@@ -217,7 +221,7 @@
                 <span class="w-8 h-8 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500">↓</span>
               </div>
               <p id="dashExpense" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-3">R$ 0,00</p>
-              <p class="text-xs text-slate-400 mt-1">Despesas e aportes</p>
+              <p class="text-xs text-slate-400 mt-1">Despesas no período (sem aportes)</p>
             </div>
 
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
@@ -235,7 +239,7 @@
                 <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-white">$</span>
               </div>
               <p id="dashNetWorth" class="text-2xl font-bold mt-3">R$ 0,00</p>
-              <p class="text-xs text-emerald-100/80 mt-1">Saldo + Investimentos</p>
+              <p class="text-xs text-emerald-100/80 mt-1">Saldo acumulado + Investimentos</p>
             </div>
           </div>
 
@@ -244,16 +248,16 @@
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
               <h2 class="text-base font-semibold mb-4">Saídas por Categoria</h2>
               <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
-                <canvas id="expenseCategoryChart"></canvas>
-                <p id="expenseChartEmpty" class="hidden text-sm text-slate-400 text-center px-4">Nenhum lançamento de saída registrado neste período.</p>
+                <canvas id="expenseCategoryChart" role="img" aria-label="Gráfico de rosca mostrando despesas por categoria no período selecionado"></canvas>
+                <p id="expenseChartEmpty" class="hidden text-sm text-slate-400 text-center px-4">Nenhuma despesa registrada neste período.</p>
               </div>
             </div>
 
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
               <h2 class="text-base font-semibold mb-4">Entradas vs. Saídas por Mês</h2>
               <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
-                <canvas id="monthlyFlowChart"></canvas>
-                <p id="monthlyChartEmpty" class="hidden text-sm text-slate-400 text-center px-4">Nenhum lançamento registrado ainda para comparar os meses.</p>
+                <canvas id="monthlyFlowChart" role="img" aria-label="Gráfico de barras comparando entradas e saídas mensais"></canvas>
+                <p id="monthlyChartEmpty" class="hidden text-sm text-slate-400 text-center px-4">Nenhum lançamento registrado neste período para comparar os meses.</p>
               </div>
             </div>
 
@@ -272,7 +276,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 class="text-2xl font-bold tracking-tight">Lançamentos</h1>
-              <p class="text-sm text-slate-500 dark:text-slate-400">Gerencie todas as suas entradas, saídas e aportes registrados.</p>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Gerencie todas as suas entradas, saídas e transferências registradas.</p>
             </div>
             <button type="button" data-action="open-tx-modal" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer">
               + Novo Lançamento
@@ -280,15 +284,25 @@
           </div>
 
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input type="text" id="filterSearch" placeholder="Buscar descrição ou observação..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <select id="filterType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="all">Todos os tipos</option>
-              <option value="income">Entradas</option>
-              <option value="expense">Saídas</option>
-            </select>
-            <select id="filterCategory" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="all">Todas as categorias</option>
-            </select>
+            <div>
+              <label for="filterSearch" class="sr-only">Buscar descrição ou observação</label>
+              <input type="text" id="filterSearch" placeholder="Buscar descrição ou observação..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="filterType" class="sr-only">Filtrar por tipo</label>
+              <select id="filterType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Todos os tipos</option>
+                <option value="income">Entradas</option>
+                <option value="expense">Saídas</option>
+                <option value="transfer">Transferências</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterCategory" class="sr-only">Filtrar por categoria</label>
+              <select id="filterCategory" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Todas as categorias</option>
+              </select>
+            </div>
           </div>
 
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
@@ -320,11 +334,11 @@
             <h2 class="text-base font-semibold mb-4">Nova Categoria</h2>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
               <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome da Categoria</label>
+                <label for="catName" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome da Categoria</label>
                 <input type="text" id="catName" required placeholder="Ex: Educação, Saúde, Pet..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo</label>
+                <label for="catType" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo</label>
                 <select id="catType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <option value="expense">Saída</option>
                   <option value="income">Entrada</option>
@@ -332,7 +346,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <div class="flex-1">
-                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cor</label>
+                  <label for="catColor" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Cor</label>
                   <input type="color" id="catColor" value="#6366f1" class="w-full h-10 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 cursor-pointer" />
                 </div>
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer">
@@ -353,19 +367,23 @@
               <p class="text-sm text-slate-500 dark:text-slate-400">Acompanhe sua carteira com atualização automática da B3 e Cripto (estilo Investidor10).</p>
             </div>
 
-            <!-- Barra de Controle de Cotação em Tempo Real / Periódico -->
+            <!-- Barra de Controle de Cotação -->
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-2 text-xs">
                 <span id="quoteSyncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span id="quoteLastSyncText" class="text-slate-500 dark:text-slate-400 font-medium">Aguardando cotações...</span>
               </div>
+              <label for="quoteRefreshIntervalSelect" class="sr-only">Frequência de atualização automática das cotações</label>
               <select id="quoteRefreshIntervalSelect" title="Frequência de atualização automática" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="30">Auto: 30 min</option>
                 <option value="60">Auto: 1 hora</option>
                 <option value="0">Manual</option>
               </select>
+              <button type="button" data-action="open-brapi-modal" title="Configurar token gratuito da brapi.dev" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                Token B3
+              </button>
               <button type="button" id="btnRefreshQuotesNow" data-action="refresh-quotes-now" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer">
-                <svg id="refreshQuoteIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <svg id="refreshQuoteIcon" aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 <span>Atualizar Cotações</span>
               </button>
             </div>
@@ -398,7 +416,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
               <div class="lg:col-span-3">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Classe / Tipo</label>
+                <label for="invClass" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Classe / Tipo</label>
                 <select id="invClass" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="Ações">Ações (B3 - Auto)</option>
                   <option value="FIIs">FIIs (B3 - Auto)</option>
@@ -411,7 +429,7 @@
 
               <!-- Campo Ticker (Ações / FIIs / Cripto) -->
               <div id="invTickerWrap" class="lg:col-span-3">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Código / Ticker</label>
+                <label for="invTicker" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Código / Ticker</label>
                 <div class="flex gap-1.5">
                   <input type="text" id="invTicker" placeholder="Ex: PETR4, HGLG11, BTC" class="w-full uppercase rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                   <button type="button" data-action="lookup-single-ticker" title="Buscar cotação atual do ativo" class="px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 cursor-pointer">
@@ -421,41 +439,41 @@
               </div>
 
               <div id="invNameWrap" class="lg:col-span-6">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome do Ativo</label>
+                <label for="invName" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome do Ativo</label>
                 <input type="text" id="invName" required placeholder="Ex: Petrobras PN, Tesouro Selic 2029..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <!-- Campos de Cotas / Preço Médio (Renda Variável) -->
               <div id="invQtyWrap" class="lg:col-span-3">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Quantidade (Cotas)</label>
-                <input type="number" id="invQty" step="any" min="0.000001" placeholder="Ex: 100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <label for="invQty" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Quantidade (Cotas)</label>
+                <input type="text" inputmode="decimal" id="invQty" placeholder="Ex: 100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <div id="invAvgPriceWrap" class="lg:col-span-3">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Preço Médio Compra (R$)</label>
-                <input type="number" id="invAvgPrice" step="0.0001" min="0.0001" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <label for="invAvgPrice" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Preço Médio Compra (R$)</label>
+                <input type="text" inputmode="decimal" id="invAvgPrice" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <div class="lg:col-span-3">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Total Aplicado (R$)</label>
-                <input type="number" id="invApplied" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <label for="invApplied" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Total Aplicado (R$)</label>
+                <input type="text" inputmode="decimal" id="invApplied" required placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <div class="lg:col-span-3">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Saldo Atual (R$)</label>
-                <input type="number" id="invCurrent" required step="0.01" min="0" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <label for="invCurrent" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Saldo Atual (R$)</label>
+                <input type="text" inputmode="decimal" id="invCurrent" required placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
               <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
                 <div class="w-full sm:w-44">
-                  <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
+                  <label for="invDate" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
                   <input type="date" id="invDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
-                <label class="flex items-center gap-2.5 p-2.5 sm:mt-5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 cursor-pointer select-none">
+                <label for="invDeductBalance" class="flex items-center gap-2.5 p-2.5 sm:mt-5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 cursor-pointer select-none">
                   <input type="checkbox" id="invDeductBalance" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-                  <span class="text-xs sm:text-sm font-medium text-indigo-700 dark:text-indigo-300">Descontar do saldo automaticamente</span>
+                  <span class="text-xs sm:text-sm font-medium text-indigo-700 dark:text-indigo-300">Descontar do saldo (como transferência)</span>
                 </label>
               </div>
               <button type="submit" class="sm:mt-5 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors shadow-sm cursor-pointer shrink-0">
@@ -467,17 +485,17 @@
           <!-- Gráficos: Evolução Patrimonial e Alocação por Classe -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div class="xl:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-              <h2 class="text-base font-semibold mb-4">Evolução Patrimonial</h2>
+              <h2 class="text-base font-semibold mb-4">Evolução da Carteira (Histórico Diário)</h2>
               <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
-                <canvas id="investmentEvolutionChart"></canvas>
-                <p id="invEvolutionEmpty" class="hidden text-sm text-slate-400 text-center px-4">Cadastre investimentos para visualizar a evolução patrimonial ao longo do tempo.</p>
+                <canvas id="investmentEvolutionChart" role="img" aria-label="Gráfico de linha mostrando a evolução diária do total aplicado e do patrimônio atual da carteira"></canvas>
+                <p id="invEvolutionEmpty" class="hidden text-sm text-slate-400 text-center px-4">O histórico diário será construído automaticamente conforme seus investimentos e cotações forem atualizados ao longo dos dias.</p>
               </div>
             </div>
 
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
               <h2 class="text-base font-semibold mb-4">Alocação por Classe</h2>
               <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
-                <canvas id="investmentAllocationChart"></canvas>
+                <canvas id="investmentAllocationChart" role="img" aria-label="Gráfico de rosca mostrando a distribuição da carteira por classe de ativo"></canvas>
                 <p id="invChartEmpty" class="hidden text-sm text-slate-400 text-center">Nenhum investimento cadastrado.</p>
               </div>
             </div>
@@ -513,32 +531,32 @@
     </div>
 
     <!-- ==================== NAVEGAÇÃO INFERIOR MOBILE ==================== -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center h-16 px-2">
+    <nav aria-label="Navegação inferior" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 flex justify-around items-center h-16 px-2">
       <button type="button" data-action="switch-tab" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span>Início</span>
       </button>
       <button type="button" data-action="switch-tab" data-tab="transactions" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span>Lançamentos</span>
       </button>
       <button type="button" data-action="switch-tab" data-tab="categories" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
         <span>Categorias</span>
       </button>
       <button type="button" data-action="switch-tab" data-tab="investments" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 w-full h-full text-xs font-medium">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
         <span>Investir</span>
       </button>
     </nav>
   </div>
 
   <!-- ==================== MODAL: CRIAR / EDITAR LANÇAMENTO ==================== -->
-  <div id="txModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="txModalTitle" class="text-lg font-bold">Novo Lançamento</h3>
-        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+        <button type="button" data-action="close-modals" aria-label="Fechar modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
       <form id="txForm" class="space-y-4">
         <input type="hidden" id="txEditId" value="" />
@@ -555,23 +573,23 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Descrição</label>
+            <label for="txDesc" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Descrição</label>
             <input type="text" id="txDesc" required placeholder="Ex: Aluguel, Supermercado, Salário..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor (R$)</label>
-            <input type="number" id="txAmount" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label for="txAmount" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor (R$)</label>
+            <input type="text" inputmode="decimal" id="txAmount" required placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
+            <label for="txDate" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Data</label>
             <input type="date" id="txDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
+            <label for="txCategory" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
             <select id="txCategory" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Observação (opcional)</label>
+            <label for="txNote" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Observação (opcional)</label>
             <input type="text" id="txNote" placeholder="Detalhes adicionais..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
@@ -585,20 +603,27 @@
   </div>
 
   <!-- ==================== MODAL: CONFIGURAR NUVEM (FIREBASE) ==================== -->
-  <div id="cloudModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="cloudModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Configurar Nuvem (PC + Celular)</h3>
-        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+        <h3 id="cloudModalTitle" class="text-lg font-bold">Configurar Nuvem (PC + Celular)</h3>
+        <button type="button" data-action="close-modals" aria-label="Fechar modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
       <div class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
         <p class="font-semibold text-slate-800 dark:text-slate-200">Passo a passo rápido (Firebase gratuito):</p>
         <p>1. Crie um projeto em <strong>console.firebase.google.com</strong>.</p>
         <p>2. Ative <strong>Authentication</strong> (provedor E-mail/Senha) e <strong>Firestore Database</strong>.</p>
-        <p>3. Em Configurações do Projeto &gt; Seus apps (Web), copie o JSON de configuração e cole abaixo:</p>
+        <p>3. Em Firestore &gt; Regras, configure a segurança para restringir acesso ao próprio usuário:</p>
+        <pre class="mt-1 p-2 rounded-lg bg-slate-900 text-emerald-400 overflow-x-auto text-[11px]">match /users/{userId} {
+  allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+}</pre>
+        <p class="pt-1">4. Em Configurações do Projeto &gt; Seus apps (Web), copie o JSON de configuração e cole abaixo:</p>
       </div>
       <form id="cloudConfigForm" class="space-y-3">
-        <textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}' class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div>
+          <label for="firebaseConfigInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">JSON de Configuração do Firebase</label>
+          <textarea id="firebaseConfigInput" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}' class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button type="button" data-action="disconnect-cloud" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Desconectar Nuvem</button>
           <div class="flex gap-2">
@@ -611,11 +636,11 @@
   </div>
 
   <!-- ==================== MODAL: ENTRAR / CRIAR CONTA ==================== -->
-  <div id="authModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Conta e Sincronização</h3>
-        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+        <h3 id="authModalTitle" class="text-lg font-bold">Conta e Sincronização</h3>
+        <button type="button" data-action="close-modals" aria-label="Fechar modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
 
       <div id="authNotConfiguredBox" class="hidden space-y-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm">
@@ -644,11 +669,11 @@
         <form id="authForm" class="space-y-3">
           <input type="hidden" id="authMode" value="login" />
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">E-mail</label>
+            <label for="authEmail" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">E-mail</label>
             <input type="email" id="authEmail" required placeholder="seu@email.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
+            <label for="authPassword" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Senha (mín. 6 caracteres)</label>
             <input type="password" id="authPassword" required minlength="6" placeholder="••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold cursor-pointer">
@@ -660,46 +685,75 @@
   </div>
 
   <!-- ==================== MODAL GENÉRICO ==================== -->
-  <div id="genericModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="genericModal" role="dialog" aria-modal="true" aria-labelledby="genericModalTitle" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="genericModalTitle" class="text-lg font-bold">Ação</h3>
-        <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+        <button type="button" data-action="close-modals" aria-label="Fechar modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
       <div id="genericModalBody" class="text-sm text-slate-600 dark:text-slate-400"></div>
-      <div id="genericModalActions" class="flex justify-end gap-2 pt-2"></div>
+      <div id="genericModalActions" class="flex flex-wrap justify-end gap-2 pt-2"></div>
     </div>
   </div>
 
   <!-- ==================== TOAST ==================== -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-emerald-600"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastContent" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-emerald-600 flex items-center gap-3">
+      <span id="toastMessage"></span>
+      <button type="button" id="toastUndoBtn" data-action="undo-delete" class="hidden px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold uppercase tracking-wide cursor-pointer">
+        Desfazer
+      </button>
+    </div>
   </div>
 
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
+    /**
+     * FinanFlow — Controle Financeiro Pessoal
+     *
+     * REGRAS RECOMENDADAS DO FIRESTORE (copie para o console do Firebase):
+     *   rules_version = '2';
+     *   service cloud.firestore {
+     *     match /databases/{database}/documents {
+     *       match /users/{userId} {
+     *         allow read, write: if request.auth != null && request.auth.uid == userId;
+     *       }
+     *     }
+     *   }
+     *
+     * AVISO SOBRE COTAÇÕES (brapi.dev):
+     *   Sem token, a brapi.dev libera apenas alguns ativos de teste (PETR4, MGLU3, VALE3, ITUB4)
+     *   e pode retornar HTTP 401/403/429. Crie um token gratuito em https://brapi.dev/dashboard
+     *   e informe em "Token B3" na aba Investimentos. No plano gratuito, o app consulta 1 ativo
+     *   por requisição automaticamente como fallback quando o lote não é permitido.
+     */
     (function () {
       'use strict';
 
       var STORAGE_KEY = 'finanflow_data_v2';
       var FIREBASE_CFG_KEY = 'finanflow_firebase_cfg_v1';
+      var BRAPI_TOKEN_KEY = 'finanflow_brapi_token_v1';
+      var MAX_SNAPSHOTS = 730; // ~2 anos de histórico diário
 
       var DEFAULT_CATEGORIES = [
-        { id: 'cat_salario', name: 'Salário', type: 'income', color: '#10b981', isDefault: true },
-        { id: 'cat_freelance', name: 'Freelance', type: 'income', color: '#14b8a6', isDefault: true },
-        { id: 'cat_resgate', name: 'Resgate de Investimento', type: 'income', color: '#06b6d4', isDefault: true },
-        { id: 'cat_obrig', name: 'Despesa Obrigatória', type: 'expense', color: '#ef4444', isDefault: true },
-        { id: 'cat_assin', name: 'Assinatura', type: 'expense', color: '#f97316', isDefault: true },
-        { id: 'cat_alim', name: 'Alimentação', type: 'expense', color: '#f59e0b', isDefault: true },
-        { id: 'cat_transp', name: 'Transporte', type: 'expense', color: '#3b82f6', isDefault: true },
-        { id: 'cat_lazer', name: 'Lazer', type: 'expense', color: '#a855f7', isDefault: true },
-        { id: 'cat_invest', name: 'Investimentos', type: 'expense', color: '#6366f1', isDefault: true }
+        { id: 'cat_salario', name: 'Salário', type: 'income', color: '#10b981', isDefault: true, updatedAt: 1 },
+        { id: 'cat_freelance', name: 'Freelance', type: 'income', color: '#14b8a6', isDefault: true, updatedAt: 1 },
+        { id: 'cat_resgate', name: 'Resgate de Investimento', type: 'income', color: '#06b6d4', isDefault: true, updatedAt: 1 },
+        { id: 'cat_obrig', name: 'Despesa Obrigatória', type: 'expense', color: '#ef4444', isDefault: true, updatedAt: 1 },
+        { id: 'cat_assin', name: 'Assinatura', type: 'expense', color: '#f97316', isDefault: true, updatedAt: 1 },
+        { id: 'cat_alim', name: 'Alimentação', type: 'expense', color: '#f59e0b', isDefault: true, updatedAt: 1 },
+        { id: 'cat_transp', name: 'Transporte', type: 'expense', color: '#3b82f6', isDefault: true, updatedAt: 1 },
+        { id: 'cat_lazer', name: 'Lazer', type: 'expense', color: '#a855f7', isDefault: true, updatedAt: 1 },
+        { id: 'cat_invest', name: 'Investimentos', type: 'expense', color: '#6366f1', isDefault: true, updatedAt: 1 }
       ];
 
       var state = {
+        schemaVersion: 3,
+        moneyUnit: 'cents',
         transactions: [],
-        categories: DEFAULT_CATEGORIES.slice(),
+        categories: DEFAULT_CATEGORIES.map(function (c) { return Object.assign({}, c); }),
         investments: [],
+        snapshots: [],
         theme: 'dark',
         quoteSettings: {
           intervalMinutes: 30,
@@ -709,22 +763,85 @@
 
       var activeTab = 'dashboard';
       var charts = { expense: null, monthly: null, allocation: null, evolution: null };
-      var cloud = { configured: false, auth: null, db: null, user: null, unsub: null };
+      var cloud = { configured: false, auth: null, db: null, user: null, unsub: null, lastSyncedSig: '' };
+      var pendingCloudConflict = null;
+      var pendingImportData = null;
+      var lastUndoAction = null;
+      var lastFocusedEl = null;
+      var isInvCurrentManual = false;
       var toastTimer = null;
       var quotePollTimer = null;
       var isFetchingQuotes = false;
 
       // =========================================================================
-      // UTILITÁRIOS
+      // UTILITÁRIOS MONETÁRIOS (CENTAVOS INTEIROS) E FORMATAÇÃO
       // =========================================================================
-      function formatBRL(value) {
-        var num = Number(value) || 0;
+      function formatBRL(cents) {
+        var num = (Number(cents) || 0) / 100;
         return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function formatUnitPriceBRL(floatValue) {
+        var num = Number(floatValue) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: num < 1 ? 4 : 2 });
+      }
+
+      function centsToInputStr(cents) {
+        var num = (Number(cents) || 0) / 100;
+        return num.toFixed(2).replace('.', ',');
+      }
+
+      function parseDecimalNumber(raw) {
+        if (typeof raw === 'number') return isFinite(raw) ? raw : NaN;
+        var s = String(raw == null ? '' : raw).trim();
+        if (!s) return NaN;
+        s = s.replace(/R\$/gi, '').replace(/\s+/g, '');
+        if (!/^-?[\d.,]+$/.test(s)) return NaN;
+
+        var hasComma = s.indexOf(',') !== -1;
+        var hasDot = s.indexOf('.') !== -1;
+
+        if (hasComma && hasDot) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          var partsC = s.split(',');
+          if (partsC.length > 2) return NaN;
+          s = partsC[0] + '.' + partsC[1];
+        } else if (hasDot) {
+          var partsD = s.split('.');
+          if (partsD.length > 2) {
+            s = partsD.join('');
+          }
+        }
+
+        var num = Number(s);
+        return isFinite(num) ? num : NaN;
+      }
+
+      function parseBRLInputToCents(raw) {
+        var num = parseDecimalNumber(raw);
+        if (isNaN(num)) return NaN;
+        return Math.round(num * 100);
       }
 
       function formatQty(value) {
         var num = Number(value) || 0;
         return num.toLocaleString('pt-BR', { maximumFractionDigits: 6 });
+      }
+
+      function isValidISODate(str) {
+        if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+        var parts = str.split('-');
+        var y = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        var d = parseInt(parts[2], 10);
+        if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+        var dt = new Date(y, m - 1, d);
+        return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
       }
 
       function formatDateBR(isoDate) {
@@ -763,14 +880,28 @@
           .replace(/'/g, '&#39;');
       }
 
-      function showToast(message, type) {
+      function showToast(message, type, undoPayload) {
         var toast = document.getElementById('toast');
         var content = document.getElementById('toastContent');
-        if (!toast || !content) return;
+        var msgEl = document.getElementById('toastMessage');
+        var undoBtn = document.getElementById('toastUndoBtn');
+        if (!toast || !content || !msgEl || !undoBtn) return;
 
-        content.textContent = message;
-        content.className = 'px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ' +
+        msgEl.textContent = message;
+        content.className = 'px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white flex items-center gap-3 ' +
           (type === 'error' ? 'bg-rose-600' : 'bg-emerald-600');
+
+        if (undoPayload) {
+          lastUndoAction = undoPayload;
+          undoBtn.classList.remove('hidden');
+          toast.classList.remove('pointer-events-none');
+          toast.classList.add('pointer-events-auto');
+        } else {
+          lastUndoAction = null;
+          undoBtn.classList.add('hidden');
+          toast.classList.add('pointer-events-none');
+          toast.classList.remove('pointer-events-auto');
+        }
 
         toast.classList.remove('translate-y-20', 'opacity-0');
         toast.classList.add('translate-y-0', 'opacity-100');
@@ -779,21 +910,63 @@
         toastTimer = setTimeout(function () {
           toast.classList.add('translate-y-20', 'opacity-0');
           toast.classList.remove('translate-y-0', 'opacity-100');
-        }, 3000);
+          toast.classList.add('pointer-events-none');
+          toast.classList.remove('pointer-events-auto');
+          lastUndoAction = null;
+        }, undoPayload ? 6000 : 3500);
       }
 
-      function closeAllModals() {
-        document.querySelectorAll('.modal-backdrop').forEach(function (m) {
-          m.classList.remove('is-open');
+      // =========================================================================
+      // ACESSIBILIDADE DE MODAIS (FOCO, ESC, BACKDROP, FOCUS TRAP)
+      // =========================================================================
+      function getOpenModal() {
+        return document.querySelector('.modal-backdrop.is-open');
+      }
+
+      function getFocusableElements(container) {
+        return Array.prototype.slice.call(
+          container.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(function (el) {
+          return el.offsetParent !== null;
         });
       }
 
+      function openModalElement(modalEl) {
+        if (!modalEl) return;
+        if (!getOpenModal()) {
+          lastFocusedEl = document.activeElement;
+        }
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+          m.classList.remove('is-open');
+        });
+        modalEl.classList.add('is-open');
+
+        setTimeout(function () {
+          var focusables = getFocusableElements(modalEl);
+          var firstInput = focusables.find(function (el) {
+            return el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA';
+          });
+          var target = firstInput || focusables[0];
+          if (target) target.focus();
+        }, 20);
+      }
+
+      function closeAllModals() {
+        var hadOpen = Boolean(getOpenModal());
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+          m.classList.remove('is-open');
+        });
+        if (hadOpen && lastFocusedEl && document.body.contains(lastFocusedEl)) {
+          try { lastFocusedEl.focus(); } catch (e) {}
+        }
+        lastFocusedEl = null;
+      }
+
       function openGenericModal(title, bodyHtml, actionsHtml) {
-        closeAllModals();
         document.getElementById('genericModalTitle').textContent = title;
         document.getElementById('genericModalBody').innerHTML = bodyHtml;
         document.getElementById('genericModalActions').innerHTML = actionsHtml;
-        document.getElementById('genericModal').classList.add('is-open');
+        openModalElement(document.getElementById('genericModal'));
       }
 
       function toggleMobileSidebar(forceClose) {
@@ -827,7 +1000,208 @@
       }
 
       // =========================================================================
-      // MOTOR DE COTAÇÕES DA BOLSA (B3 via Brapi + Cripto via AwesomeAPI)
+      // MIGRAÇÃO, SNAPSHOTS E VALIDAÇÃO DE DADOS
+      // =========================================================================
+      function ensureDefaultCategories(catList) {
+        var list = Array.isArray(catList) ? catList.slice() : [];
+        DEFAULT_CATEGORIES.forEach(function (def) {
+          var exists = list.some(function (c) { return c.id === def.id; });
+          if (!exists) {
+            list.push(Object.assign({}, def));
+          }
+        });
+        return list;
+      }
+
+      function normalizeDataPayload(raw) {
+        var isAlreadyCents = Boolean(raw && (raw.moneyUnit === 'cents' || Number(raw.schemaVersion) >= 3));
+        var now = Date.now();
+        var discarded = 0;
+
+        // 1. Categorias
+        var rawCats = Array.isArray(raw && raw.categories) ? raw.categories : [];
+        var validCats = [];
+        var seenCatIds = {};
+        rawCats.forEach(function (c) {
+          if (!c || typeof c !== 'object' || !c.id || !c.name || (c.type !== 'income' && c.type !== 'expense')) {
+            discarded++;
+            return;
+          }
+          if (seenCatIds[c.id]) return;
+          seenCatIds[c.id] = true;
+          validCats.push({
+            id: String(c.id),
+            name: String(c.name).trim(),
+            type: c.type,
+            color: (typeof c.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c.color)) ? c.color : '#6366f1',
+            isDefault: Boolean(c.isDefault),
+            updatedAt: Number(c.updatedAt) || now
+          });
+        });
+        validCats = ensureDefaultCategories(validCats);
+        var catMap = {};
+        validCats.forEach(function (c) { catMap[c.id] = c; });
+
+        // 2. Lançamentos
+        var rawTxs = Array.isArray(raw && raw.transactions) ? raw.transactions : [];
+        var validTxs = [];
+        rawTxs.forEach(function (t) {
+          if (!t || typeof t !== 'object') { discarded++; return; }
+          if (!t.id || (t.type !== 'income' && t.type !== 'expense')) { discarded++; return; }
+          var rawAmt = Number(t.amount);
+          if (!isFinite(rawAmt) || rawAmt <= 0) { discarded++; return; }
+          if (!isValidISODate(t.date)) { discarded++; return; }
+
+          var amountCents = isAlreadyCents ? Math.round(rawAmt) : Math.round(rawAmt * 100);
+          if (amountCents <= 0) { discarded++; return; }
+
+          var catId = String(t.categoryId || '');
+          if (!catMap[catId]) {
+            catId = t.type === 'income' ? 'cat_salario' : 'cat_obrig';
+          }
+
+          var isTransfer = typeof t.transfer === 'boolean'
+            ? t.transfer
+            : (catId === 'cat_invest' || catId === 'cat_resgate');
+
+          validTxs.push({
+            id: String(t.id),
+            type: t.type,
+            description: String(t.description || 'Sem descrição').trim(),
+            amount: amountCents,
+            categoryId: catId,
+            date: t.date,
+            note: String(t.note || '').trim(),
+            transfer: isTransfer,
+            investmentId: t.investmentId ? String(t.investmentId) : null,
+            updatedAt: Number(t.updatedAt) || now
+          });
+        });
+
+        // 3. Investimentos
+        var rawInvs = Array.isArray(raw && raw.investments) ? raw.investments : [];
+        var validInvs = [];
+        rawInvs.forEach(function (i) {
+          if (!i || typeof i !== 'object' || !i.id || !i.name) { discarded++; return; }
+          var rawApplied = Number(i.applied);
+          var rawCurrent = Number(i.current);
+          if (!isFinite(rawApplied) || rawApplied < 0 || !isFinite(rawCurrent) || rawCurrent < 0) { discarded++; return; }
+
+          var appliedCents = isAlreadyCents ? Math.round(rawApplied) : Math.round(rawApplied * 100);
+          var currentCents = isAlreadyCents ? Math.round(rawCurrent) : Math.round(rawCurrent * 100);
+
+          var invObj = {
+            id: String(i.id),
+            name: String(i.name).trim(),
+            assetClass: String(i.assetClass || 'Outros'),
+            applied: appliedCents,
+            current: currentCents,
+            date: isValidISODate(i.date) ? i.date : getTodayISO(),
+            updatedAt: Number(i.updatedAt) || now
+          };
+
+          if (i.ticker) invObj.ticker = normalizeTicker(i.ticker);
+          if (Number(i.quantity) > 0) invObj.quantity = Number(i.quantity);
+          if (Number(i.lastUnitPrice) > 0) invObj.lastUnitPrice = Number(i.lastUnitPrice);
+          if (typeof i.dayChangePct === 'number') invObj.dayChangePct = i.dayChangePct;
+          if (i.lastQuoteAt) invObj.lastQuoteAt = Number(i.lastQuoteAt);
+          if (i.quoteStatus) invObj.quoteStatus = String(i.quoteStatus);
+
+          validInvs.push(invObj);
+        });
+
+        // 4. Snapshots diários
+        var rawSnaps = Array.isArray(raw && raw.snapshots) ? raw.snapshots : [];
+        var snapMap = {};
+        rawSnaps.forEach(function (s) {
+          if (!s || !isValidISODate(s.date)) return;
+          var a = Number(s.applied);
+          var c = Number(s.current);
+          if (!isFinite(a) || !isFinite(c)) return;
+          snapMap[s.date] = {
+            date: s.date,
+            applied: isAlreadyCents ? Math.round(a) : Math.round(a * 100),
+            current: isAlreadyCents ? Math.round(c) : Math.round(c * 100)
+          };
+        });
+        var validSnaps = Object.keys(snapMap).sort().slice(-MAX_SNAPSHOTS).map(function (d) { return snapMap[d]; });
+
+        return {
+          categories: validCats,
+          transactions: validTxs,
+          investments: validInvs,
+          snapshots: validSnaps,
+          discarded: discarded
+        };
+      }
+
+      function recordPortfolioSnapshot() {
+        var today = getTodayISO();
+        var totalApplied = state.investments.reduce(function (s, i) { return s + i.applied; }, 0);
+        var totalCurrent = state.investments.reduce(function (s, i) { return s + i.current; }, 0);
+
+        if (!state.investments.length && !state.snapshots.length) return;
+
+        var existing = state.snapshots.find(function (s) { return s.date === today; });
+        if (existing) {
+          existing.applied = totalApplied;
+          existing.current = totalCurrent;
+        } else {
+          state.snapshots.push({ date: today, applied: totalApplied, current: totalCurrent });
+          state.snapshots.sort(function (a, b) { return a.date.localeCompare(b.date); });
+          if (state.snapshots.length > MAX_SNAPSHOTS) {
+            state.snapshots = state.snapshots.slice(-MAX_SNAPSHOTS);
+          }
+        }
+      }
+
+      function hasMeaningfulData(dataObj) {
+        if (!dataObj) return false;
+        var hasTx = Array.isArray(dataObj.transactions) && dataObj.transactions.length > 0;
+        var hasInv = Array.isArray(dataObj.investments) && dataObj.investments.length > 0;
+        var hasCustomCat = Array.isArray(dataObj.categories) && dataObj.categories.some(function (c) { return !c.isDefault; });
+        return hasTx || hasInv || hasCustomCat;
+      }
+
+      function getSyncSignature(dataObj) {
+        var norm = {
+          transactions: (dataObj.transactions || []).slice().sort(function (a, b) { return a.id.localeCompare(b.id); }),
+          categories: (dataObj.categories || []).slice().sort(function (a, b) { return a.id.localeCompare(b.id); }),
+          investments: (dataObj.investments || []).slice().sort(function (a, b) { return a.id.localeCompare(b.id); }).map(function (i) {
+            return {
+              id: i.id, name: i.name, assetClass: i.assetClass, applied: i.applied,
+              date: i.date, ticker: i.ticker || '', quantity: i.quantity || 0,
+              current: i.ticker ? 0 : i.current, updatedAt: i.updatedAt || 0
+            };
+          }),
+          snapshots: (dataObj.snapshots || []).slice().sort(function (a, b) { return a.date.localeCompare(b.date); })
+        };
+        return JSON.stringify(norm);
+      }
+
+      function mergeById(localArr, remoteArr) {
+        var map = {};
+        (localArr || []).forEach(function (item) {
+          map[item.id] = Object.assign({}, item);
+        });
+        (remoteArr || []).forEach(function (item) {
+          var existing = map[item.id];
+          if (!existing || (Number(item.updatedAt) || 0) >= (Number(existing.updatedAt) || 0)) {
+            map[item.id] = Object.assign({}, item);
+          }
+        });
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+
+      function mergeSnapshots(localSnaps, remoteSnaps) {
+        var map = {};
+        (localSnaps || []).forEach(function (s) { map[s.date] = Object.assign({}, s); });
+        (remoteSnaps || []).forEach(function (s) { map[s.date] = Object.assign({}, s); });
+        return Object.keys(map).sort().slice(-MAX_SNAPSHOTS).map(function (d) { return map[d]; });
+      }
+
+      // =========================================================================
+      // MOTOR DE COTAÇÕES (B3 via brapi.dev + Cripto via AwesomeAPI)
       // =========================================================================
       function isMarketAssetClass(assetClass) {
         return assetClass === 'Ações' || assetClass === 'FIIs' || assetClass === 'Cripto';
@@ -835,6 +1209,35 @@
 
       function normalizeTicker(raw) {
         return String(raw || '').trim().toUpperCase().replace(/\.SA$/i, '');
+      }
+
+      function getBrapiToken() {
+        return (localStorage.getItem(BRAPI_TOKEN_KEY) || '').trim();
+      }
+
+      function buildBrapiUrl(tickersStr) {
+        var url = 'https://brapi.dev/api/quote/' + encodeURIComponent(tickersStr);
+        var token = getBrapiToken();
+        if (token) {
+          url += '?token=' + encodeURIComponent(token);
+        }
+        return url;
+      }
+
+      function createHttpError(status, provider) {
+        var err = new Error('HTTP ' + status);
+        err.status = status;
+        err.provider = provider;
+        if (status === 401 || status === 403) {
+          err.userMessage = 'Acesso negado pela brapi.dev (HTTP ' + status + '). Configure seu token gratuito em "Token B3".';
+        } else if (status === 429) {
+          err.userMessage = 'Limite de requisições da brapi.dev atingido (HTTP 429). Aguarde alguns minutos ou use seu token.';
+        } else if (status === 404) {
+          err.userMessage = 'Ativo não encontrado na bolsa.';
+        } else {
+          err.userMessage = 'Falha ao consultar cotações (HTTP ' + status + ').';
+        }
+        return err;
       }
 
       function fetchSingleMarketQuote(ticker, assetClass) {
@@ -845,12 +1248,12 @@
           var coin = clean.replace(/-BRL$/i, '');
           return fetch('https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(coin) + '-BRL')
             .then(function (r) {
-              if (!r.ok) throw new Error('Falha ao consultar cripto');
+              if (!r.ok) throw createHttpError(r.status, 'awesomeapi');
               return r.json();
             })
             .then(function (data) {
               var key = coin + 'BRL';
-              if (!data || !data[key]) throw new Error('Cripto não encontrada');
+              if (!data || !data[key]) throw new Error('Cripto não encontrada.');
               return {
                 ticker: coin,
                 price: parseFloat(data[key].bid),
@@ -860,15 +1263,15 @@
             });
         }
 
-        return fetch('https://brapi.dev/api/quote/' + encodeURIComponent(clean))
+        return fetch(buildBrapiUrl(clean))
           .then(function (r) {
-            if (!r.ok) throw new Error('Ativo não encontrado na B3');
+            if (!r.ok) throw createHttpError(r.status, 'brapi');
             return r.json();
           })
           .then(function (data) {
             var res = data && data.results && data.results[0];
             if (!res || typeof res.regularMarketPrice !== 'number') {
-              throw new Error('Cotação indisponível');
+              throw new Error('Cotação indisponível para ' + clean + '.');
             }
             return {
               ticker: res.symbol || clean,
@@ -923,6 +1326,58 @@
         }
       }
 
+      function fetchB3BatchOrIndividual(b3List, priceMap, errorsOut) {
+        if (!b3List.length) return Promise.resolve();
+
+        // Tenta em lote quando houver mais de 1 ticker; se o plano gratuito recusar (400/401/403), faz fallback 1 a 1
+        return fetch(buildBrapiUrl(b3List.join(',')))
+          .then(function (r) {
+            if (!r.ok) {
+              var err = createHttpError(r.status, 'brapi');
+              throw err;
+            }
+            return r.json();
+          })
+          .then(function (data) {
+            if (data && Array.isArray(data.results)) {
+              data.results.forEach(function (item) {
+                if (item && item.symbol && typeof item.regularMarketPrice === 'number') {
+                  priceMap[normalizeTicker(item.symbol)] = {
+                    price: item.regularMarketPrice,
+                    dayChangePct: typeof item.regularMarketChangePercent === 'number' ? item.regularMarketChangePercent : 0
+                  };
+                }
+              });
+            }
+          })
+          .catch(function (batchErr) {
+            if (b3List.length === 1 || batchErr.status === 429) {
+              errorsOut.push(batchErr);
+              return;
+            }
+            // Fallback individual para contornar limitação de 1 ticker/req do plano gratuito
+            return Promise.all(b3List.map(function (ticker) {
+              return fetch(buildBrapiUrl(ticker))
+                .then(function (r) {
+                  if (!r.ok) throw createHttpError(r.status, 'brapi');
+                  return r.json();
+                })
+                .then(function (data) {
+                  var item = data && data.results && data.results[0];
+                  if (item && typeof item.regularMarketPrice === 'number') {
+                    priceMap[normalizeTicker(item.symbol || ticker)] = {
+                      price: item.regularMarketPrice,
+                      dayChangePct: typeof item.regularMarketChangePercent === 'number' ? item.regularMarketChangePercent : 0
+                    };
+                  }
+                })
+                .catch(function (singleErr) {
+                  errorsOut.push(singleErr);
+                });
+            }));
+          });
+      }
+
       function refreshAllMarketQuotes(isManual) {
         if (isFetchingQuotes) return Promise.resolve();
 
@@ -954,39 +1409,19 @@
         updateQuoteStatusUI('loading');
 
         var priceMap = {};
+        var fetchErrors = [];
         var tasks = [];
 
-        // 1. Consulta B3 em lote (uma única requisição para economizar consumo)
         if (b3List.length) {
-          var b3Url = 'https://brapi.dev/api/quote/' + encodeURIComponent(b3List.join(','));
-          tasks.push(
-            fetch(b3Url)
-              .then(function (r) {
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                return r.json();
-              })
-              .then(function (data) {
-                if (data && Array.isArray(data.results)) {
-                  data.results.forEach(function (item) {
-                    if (item && item.symbol && typeof item.regularMarketPrice === 'number') {
-                      priceMap[normalizeTicker(item.symbol)] = {
-                        price: item.regularMarketPrice,
-                        dayChangePct: typeof item.regularMarketChangePercent === 'number' ? item.regularMarketChangePercent : 0
-                      };
-                    }
-                  });
-                }
-              })
-          );
+          tasks.push(fetchB3BatchOrIndividual(b3List, priceMap, fetchErrors));
         }
 
-        // 2. Consulta Criptos em lote
         if (cryptoList.length) {
           var pairs = cryptoList.map(function (c) { return c + '-BRL'; }).join(',');
           tasks.push(
             fetch('https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(pairs))
               .then(function (r) {
-                if (!r.ok) throw new Error('HTTP ' + r.status);
+                if (!r.ok) throw createHttpError(r.status, 'awesomeapi');
                 return r.json();
               })
               .then(function (data) {
@@ -1000,45 +1435,57 @@
                   }
                 });
               })
+              .catch(function (err) {
+                fetchErrors.push(err);
+              })
           );
         }
 
         return Promise.all(tasks)
           .then(function () {
             var updatedCount = 0;
+            var missingCount = 0;
             var nowTs = Date.now();
 
             state.investments.forEach(function (inv) {
               var t = normalizeTicker(inv.ticker);
+              if (!t || !(Number(inv.quantity) > 0)) return;
               if (inv.assetClass === 'Cripto') t = t.replace(/-BRL$/i, '');
-              var quote = priceMap[t];
 
-              if (quote && quote.price > 0 && Number(inv.quantity) > 0) {
+              var quote = priceMap[t];
+              if (quote && quote.price > 0) {
                 inv.lastUnitPrice = quote.price;
                 inv.dayChangePct = quote.dayChangePct;
-                inv.current = Number((inv.quantity * quote.price).toFixed(2));
+                inv.current = Math.round(inv.quantity * quote.price * 100);
                 inv.lastQuoteAt = nowTs;
+                inv.quoteStatus = 'ok';
                 updatedCount++;
+              } else {
+                inv.quoteStatus = 'error';
+                missingCount++;
               }
             });
 
             if (updatedCount > 0) {
               state.quoteSettings.lastSyncAt = nowTs;
-              saveState();
+              recordPortfolioSnapshot();
+              // Salva localmente sem disparar escrita desnecessária no Firestore
+              saveState(true);
               renderAll();
+              updateQuoteStatusUI('ok');
               if (isManual) {
-                showToast('Cotações atualizadas (' + updatedCount + ' ativo' + (updatedCount > 1 ? 's' : '') + ')!');
+                var msg = 'Cotações atualizadas (' + updatedCount + ' ativo' + (updatedCount > 1 ? 's' : '') + ').';
+                if (missingCount > 0) msg += ' ' + missingCount + ' sem cotação (verifique Token B3).';
+                showToast(msg, missingCount > 0 ? 'error' : 'info');
               }
-            } else if (isManual) {
-              showToast('Nenhuma cotação retornada para os tickers informados.', 'error');
-            }
-            updateQuoteStatusUI('ok');
-          })
-          .catch(function (err) {
-            console.error('Erro ao atualizar cotações da bolsa:', err);
-            updateQuoteStatusUI('error');
-            if (isManual) {
-              showToast('Não foi possível consultar a bolsa agora. Tente novamente.', 'error');
+            } else {
+              saveState(true);
+              renderAll();
+              updateQuoteStatusUI('error');
+              if (isManual) {
+                var specific = fetchErrors.find(function (e) { return e && e.userMessage; });
+                showToast(specific ? specific.userMessage : 'Não foi possível consultar a bolsa agora. Configure seu Token B3.', 'error');
+              }
             }
           })
           .finally(function () {
@@ -1056,7 +1503,6 @@
 
         var intervalMs = mins * 60 * 1000;
         quotePollTimer = setInterval(function () {
-          // Só consome rede se a aba do navegador estiver visível
           if (!document.hidden) {
             refreshAllMarketQuotes(false);
           }
@@ -1066,6 +1512,7 @@
       function syncInvestmentFormFieldsUI() {
         var cls = document.getElementById('invClass').value;
         var isMarket = isMarketAssetClass(cls);
+        isInvCurrentManual = false;
 
         var tickerWrap = document.getElementById('invTickerWrap');
         var nameWrap = document.getElementById('invNameWrap');
@@ -1094,40 +1541,46 @@
         var cls = document.getElementById('invClass').value;
         if (!isMarketAssetClass(cls)) return;
 
-        var qty = parseFloat(document.getElementById('invQty').value);
-        var avg = parseFloat(document.getElementById('invAvgPrice').value);
+        var qty = parseDecimalNumber(document.getElementById('invQty').value);
+        var avg = parseDecimalNumber(document.getElementById('invAvgPrice').value);
         if (qty > 0 && avg > 0) {
-          var total = (qty * avg).toFixed(2);
-          document.getElementById('invApplied').value = total;
-          if (!document.getElementById('invCurrent').dataset.manualEdited) {
-            document.getElementById('invCurrent').value = total;
+          var totalCents = Math.round(qty * avg * 100);
+          var formatted = centsToInputStr(totalCents);
+          document.getElementById('invApplied').value = formatted;
+          if (!isInvCurrentManual) {
+            document.getElementById('invCurrent').value = formatted;
           }
         }
+      }
+
+      function openBrapiModal() {
+        var currentToken = getBrapiToken();
+        openGenericModal(
+          'Token da brapi.dev (Cotações B3)',
+          '<div class="space-y-3">' +
+            '<p class="text-xs leading-relaxed">A brapi.dev exige um token gratuito para consultar a maioria das ações e FIIs da B3. Crie sua chave grátis em <strong>brapi.dev/dashboard</strong> e cole abaixo (salvo apenas neste dispositivo).</p>' +
+            '<div><label for="modalBrapiTokenInput" class="block text-xs font-medium mb-1">Token da brapi.dev</label>' +
+            '<input type="text" id="modalBrapiTokenInput" value="' + escapeHtml(currentToken) + '" placeholder="Cole seu token aqui..." class="w-full font-mono text-xs rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5" /></div>' +
+          '</div>',
+          (currentToken ? '<button type="button" data-action="clear-brapi-token" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Remover Token</button>' : '') +
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="save-brapi-token" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Salvar e Atualizar</button>'
+        );
       }
 
       // =========================================================================
       // PERSISTÊNCIA LOCAL E SINCRONIZAÇÃO EM NUVEM
       // =========================================================================
-      function ensureDefaultCategories() {
-        if (!Array.isArray(state.categories)) {
-          state.categories = [];
-        }
-        DEFAULT_CATEGORIES.forEach(function (def) {
-          var exists = state.categories.some(function (c) { return c.id === def.id; });
-          if (!exists) {
-            state.categories.push(Object.assign({}, def));
-          }
-        });
-      }
-
       function loadState() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
-            if (Array.isArray(parsed.categories) && parsed.categories.length) state.categories = parsed.categories;
-            if (Array.isArray(parsed.investments)) state.investments = parsed.investments;
+            var norm = normalizeDataPayload(parsed);
+            state.transactions = norm.transactions;
+            state.categories = norm.categories;
+            state.investments = norm.investments;
+            state.snapshots = norm.snapshots;
             if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
             if (parsed.quoteSettings && typeof parsed.quoteSettings === 'object') {
               state.quoteSettings.intervalMinutes = Number(parsed.quoteSettings.intervalMinutes) >= 0
@@ -1135,15 +1588,21 @@
                 : 30;
               state.quoteSettings.lastSyncAt = parsed.quoteSettings.lastSyncAt || null;
             }
+            if (parsed.moneyUnit !== 'cents' || Number(parsed.schemaVersion) < 3) {
+              recordPortfolioSnapshot();
+              saveState(true);
+            }
           }
         } catch (err) {
           console.error('Erro ao carregar dados locais:', err);
         }
-        ensureDefaultCategories();
+        state.categories = ensureDefaultCategories(state.categories);
         applyTheme();
       }
 
       function saveState(skipCloud) {
+        state.schemaVersion = 3;
+        state.moneyUnit = 'cents';
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
@@ -1151,13 +1610,18 @@
         }
         if (!skipCloud && cloud.user && cloud.db) {
           try {
+            cloud.lastSyncedSig = getSyncSignature(state);
             cloud.db.collection('users').doc(cloud.user.uid).set({
+              schemaVersion: 3,
+              moneyUnit: 'cents',
               transactions: state.transactions,
               categories: state.categories,
               investments: state.investments,
+              snapshots: state.snapshots,
               updatedAt: Date.now()
             }, { merge: true }).catch(function (err) {
               console.error('Erro ao sincronizar na nuvem:', err);
+              showToast(mapFirebaseError(err), 'error');
             });
           } catch (err) {
             console.error('Falha ao enviar para o Firestore:', err);
@@ -1166,8 +1630,27 @@
       }
 
       // =========================================================================
-      // FIREBASE COMPAT
+      // FIREBASE COMPAT (COM RESOLUÇÃO DE CONFLITOS E ERROS EM PT-BR)
       // =========================================================================
+      function mapFirebaseError(err) {
+        var code = (err && err.code) ? String(err.code) : '';
+        var map = {
+          'auth/invalid-credential': 'E-mail ou senha incorretos.',
+          'auth/wrong-password': 'Senha incorreta.',
+          'auth/user-not-found': 'Nenhuma conta encontrada com este e-mail.',
+          'auth/email-already-in-use': 'Este e-mail já está cadastrado. Tente fazer login.',
+          'auth/weak-password': 'A senha é muito fraca. Use pelo menos 6 caracteres.',
+          'auth/invalid-email': 'Formato de e-mail inválido.',
+          'auth/network-request-failed': 'Sem conexão com a internet. Verifique sua rede.',
+          'auth/too-many-requests': 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.',
+          'auth/user-disabled': 'Esta conta foi desativada.',
+          'auth/operation-not-allowed': 'Login por e-mail/senha não está ativado no painel do Firebase.',
+          'permission-denied': 'Sem permissão no Firestore. Verifique as regras de segurança do projeto.',
+          'unavailable': 'Serviço do Firebase temporariamente indisponível.'
+        };
+        return map[code] || 'Erro na comunicação com a nuvem. Verifique sua conexão e credenciais.';
+      }
+
       function updateCloudStatusUI() {
         var badge = document.getElementById('cloudStatusBadge');
         var desk = document.getElementById('saveStatusDesktop');
@@ -1193,6 +1676,48 @@
           desk.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Salvo localmente</span>';
           authBtn.textContent = 'Entrar / Criar Conta';
         }
+      }
+
+      function attachFirestoreListener(docRef) {
+        if (cloud.unsub) {
+          try { cloud.unsub(); } catch (e) {}
+          cloud.unsub = null;
+        }
+        cloud.unsub = docRef.onSnapshot(function (snap) {
+          if (!snap.exists) return;
+          var remoteNorm = normalizeDataPayload(snap.data() || {});
+          var remoteSig = getSyncSignature(remoteNorm);
+          var localSig = getSyncSignature(state);
+
+          // Evita re-render e sobrescrita desnecessária quando dados já são idênticos
+          if (remoteSig === localSig || remoteSig === cloud.lastSyncedSig) {
+            return;
+          }
+
+          state.transactions = remoteNorm.transactions;
+          state.categories = remoteNorm.categories;
+          state.investments = remoteNorm.investments;
+          state.snapshots = remoteNorm.snapshots;
+          cloud.lastSyncedSig = remoteSig;
+          saveState(true);
+          renderAll();
+        }, function (err) {
+          console.error('Erro no listener do Firestore:', err);
+        });
+      }
+
+      function openCloudConflictModal(docRef, remoteNorm) {
+        pendingCloudConflict = { docRef: docRef, remoteNorm: remoteNorm };
+        openGenericModal(
+          'Dados encontrados neste dispositivo e na nuvem',
+          '<div class="space-y-3">' +
+            '<p>Foram encontrados registros diferentes localmente (' + state.transactions.length + ' lanç., ' + state.investments.length + ' invest.) e na sua conta da nuvem (' + remoteNorm.transactions.length + ' lanç., ' + remoteNorm.investments.length + ' invest.).</p>' +
+            '<p class="text-xs text-slate-500 dark:text-slate-400">Escolha como deseja prosseguir para evitar perda de dados:</p>' +
+          '</div>',
+          '<button type="button" data-action="resolve-cloud-conflict" data-choice="local" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">Usar dados locais</button>' +
+          '<button type="button" data-action="resolve-cloud-conflict" data-choice="cloud" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer">Usar nuvem</button>' +
+          '<button type="button" data-action="resolve-cloud-conflict" data-choice="merge" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Mesclar (Recomendado)</button>'
+        );
       }
 
       function initFirebaseFromStorage() {
@@ -1228,20 +1753,36 @@
 
             if (user && cloud.db) {
               var docRef = cloud.db.collection('users').doc(user.uid);
-              cloud.unsub = docRef.onSnapshot(function (snap) {
-                if (snap.exists) {
-                  var data = snap.data() || {};
-                  if (Array.isArray(data.transactions)) state.transactions = data.transactions;
-                  if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
-                  if (Array.isArray(data.investments)) state.investments = data.investments;
-                  ensureDefaultCategories();
+              docRef.get().then(function (snap) {
+                if (!snap.exists) {
+                  saveState(false);
+                  attachFirestoreListener(docRef);
+                  return;
+                }
+                var remoteNorm = normalizeDataPayload(snap.data() || {});
+                var localHas = hasMeaningfulData(state);
+                var remoteHas = hasMeaningfulData(remoteNorm);
+                var same = getSyncSignature(state) === getSyncSignature(remoteNorm);
+
+                if (localHas && remoteHas && !same) {
+                  openCloudConflictModal(docRef, remoteNorm);
+                } else if (remoteHas && !localHas) {
+                  state.transactions = remoteNorm.transactions;
+                  state.categories = remoteNorm.categories;
+                  state.investments = remoteNorm.investments;
+                  state.snapshots = remoteNorm.snapshots;
+                  cloud.lastSyncedSig = getSyncSignature(state);
                   saveState(true);
                   renderAll();
+                  attachFirestoreListener(docRef);
                 } else {
-                  saveState(false);
+                  if (localHas && !remoteHas) saveState(false);
+                  cloud.lastSyncedSig = getSyncSignature(state);
+                  attachFirestoreListener(docRef);
                 }
-              }, function (err) {
-                console.error('Erro no listener do Firestore:', err);
+              }).catch(function (err) {
+                console.error('Erro ao ler dados iniciais da nuvem:', err);
+                showToast(mapFirebaseError(err), 'error');
               });
             }
           });
@@ -1253,16 +1794,14 @@
       }
 
       function openCloudModal() {
-        closeAllModals();
         var input = document.getElementById('firebaseConfigInput');
         if (input) {
           input.value = localStorage.getItem(FIREBASE_CFG_KEY) || '';
         }
-        document.getElementById('cloudModal').classList.add('is-open');
+        openModalElement(document.getElementById('cloudModal'));
       }
 
       function openAuthModal() {
-        closeAllModals();
         var notCfg = document.getElementById('authNotConfiguredBox');
         var logged = document.getElementById('authLoggedBox');
         var formBox = document.getElementById('authFormBox');
@@ -1280,7 +1819,7 @@
           setAuthMode('login');
           formBox.classList.remove('hidden');
         }
-        document.getElementById('authModal').classList.add('is-open');
+        openModalElement(document.getElementById('authModal'));
       }
 
       function setAuthMode(mode) {
@@ -1329,7 +1868,7 @@
       }
 
       // =========================================================================
-      // LANÇAMENTOS
+      // LANÇAMENTOS E CATEGORIAS
       // =========================================================================
       function getCategoryById(id) {
         for (var i = 0; i < state.categories.length; i++) {
@@ -1353,7 +1892,6 @@
       }
 
       function openTxModal(editId) {
-        closeAllModals();
         var title = document.getElementById('txModalTitle');
         document.getElementById('txEditId').value = editId || '';
 
@@ -1363,10 +1901,18 @@
           title.textContent = 'Editar Lançamento';
           setTxType(tx.type);
           document.getElementById('txDesc').value = tx.description;
-          document.getElementById('txAmount').value = tx.amount;
+          document.getElementById('txAmount').value = centsToInputStr(tx.amount);
           document.getElementById('txDate').value = tx.date;
-          document.getElementById('txCategory').value = tx.categoryId;
           document.getElementById('txNote').value = tx.note || '';
+
+          var txCatSelect = document.getElementById('txCategory');
+          var hasOption = Array.prototype.some.call(txCatSelect.options, function (opt) { return opt.value === tx.categoryId; });
+          if (hasOption) {
+            txCatSelect.value = tx.categoryId;
+          } else if (txCatSelect.options.length > 0) {
+            txCatSelect.selectedIndex = 0;
+            showToast('A categoria original não existe mais. Uma categoria válida foi selecionada.', 'error');
+          }
         } else {
           title.textContent = 'Novo Lançamento';
           setTxType('expense');
@@ -1375,13 +1921,14 @@
           document.getElementById('txDate').value = getTodayISO();
           document.getElementById('txNote').value = '';
         }
-        document.getElementById('txModal').classList.add('is-open');
+        openModalElement(document.getElementById('txModal'));
       }
 
       function populateCategorySelects() {
         var txType = document.getElementById('txType').value;
         var txCat = document.getElementById('txCategory');
         var filterCat = document.getElementById('filterCategory');
+        var prevTxCat = txCat.value;
         var prevFilter = filterCat.value;
 
         var matching = state.categories.filter(function (c) { return c.type === txType; });
@@ -1390,11 +1937,18 @@
           return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
         }).join('');
 
+        // Preserva a categoria selecionada no modal de lançamento se ainda for válida
+        if (prevTxCat && matching.some(function (c) { return c.id === prevTxCat; })) {
+          txCat.value = prevTxCat;
+        }
+
         filterCat.innerHTML = '<option value="all">Todas as categorias</option>' +
           state.categories.map(function (c) {
             return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
           }).join('');
-        if (prevFilter) filterCat.value = prevFilter;
+        if (prevFilter && (prevFilter === 'all' || state.categories.some(function (c) { return c.id === prevFilter; }))) {
+          filterCat.value = prevFilter;
+        }
       }
 
       function filterTransactionsByPeriod(period) {
@@ -1429,53 +1983,62 @@
       // =========================================================================
       function renderDashboard() {
         var period = document.getElementById('dashboardPeriodFilter').value;
-        var list = filterTransactionsByPeriod(period);
+        var periodList = filterTransactionsByPeriod(period);
 
-        var income = list.filter(function (t) { return t.type === 'income'; }).reduce(function (s, t) { return s + t.amount; }, 0);
-        var expense = list.filter(function (t) { return t.type === 'expense'; }).reduce(function (s, t) { return s + t.amount; }, 0);
-        var balance = income - expense;
+        // Saldo Disponível e Patrimônio Total são sempre acumulados (todo o histórico, incluindo transferências)
+        var totalAllIn = state.transactions.filter(function (t) { return t.type === 'income'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        var totalAllOut = state.transactions.filter(function (t) { return t.type === 'expense'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        var balance = totalAllIn - totalAllOut;
         var totalInv = state.investments.reduce(function (s, i) { return s + i.current; }, 0);
         var netWorth = balance + totalInv;
+
+        // Entradas e Saídas do período excluem transferências (aportes/resgates)
+        var periodIncome = periodList.filter(function (t) { return t.type === 'income' && !t.transfer; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        var periodExpense = periodList.filter(function (t) { return t.type === 'expense' && !t.transfer; }).reduce(function (s, t) { return s + t.amount; }, 0);
 
         var balEl = document.getElementById('dashBalance');
         balEl.textContent = formatBRL(balance);
         balEl.className = 'text-2xl font-bold mt-3 ' + (balance < 0 ? 'text-rose-500' : '');
-        document.getElementById('dashIncome').textContent = formatBRL(income);
-        document.getElementById('dashExpense').textContent = formatBRL(expense);
+        document.getElementById('dashIncome').textContent = formatBRL(periodIncome);
+        document.getElementById('dashExpense').textContent = formatBRL(periodExpense);
         document.getElementById('dashInvestments').textContent = formatBRL(totalInv);
         document.getElementById('dashNetWorth').textContent = formatBRL(netWorth);
 
         var recentEl = document.getElementById('recentTransactionsList');
-        var recent = list.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 5);
+        var recent = periodList.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 5);
         if (!recent.length) {
-          recentEl.innerHTML = '<div class="h-full flex items-center justify-center py-10 text-sm text-slate-400 text-center">Nenhum lançamento registrado ainda.</div>';
+          recentEl.innerHTML = '<div class="h-full flex items-center justify-center py-10 text-sm text-slate-400 text-center">Nenhum lançamento registrado neste período.</div>';
         } else {
           recentEl.innerHTML = recent.map(function (tx) {
             var cat = getCategoryById(tx.categoryId);
             var isInc = tx.type === 'income';
+            var badgeTransfer = tx.transfer
+              ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Transferência</span>'
+              : '';
             return '<div class="py-3 flex items-center justify-between gap-3">' +
               '<div class="flex items-center gap-3 min-w-0">' +
               '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:' + escapeHtml(cat.color) + '"></span>' +
               '<div class="min-w-0">' +
-              '<p class="text-sm font-medium truncate">' + escapeHtml(tx.description) + '</p>' +
+              '<p class="text-sm font-medium truncate">' + escapeHtml(tx.description) + badgeTransfer + '</p>' +
               '<p class="text-xs text-slate-500 dark:text-slate-400">' + escapeHtml(cat.name) + ' • ' + formatDateBR(tx.date) + '</p>' +
               '</div></div>' +
-              '<span class="text-sm font-semibold shrink-0 ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
+              '<span class="text-sm font-semibold shrink-0 ' + (tx.transfer ? 'text-indigo-600 dark:text-indigo-400' : (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')) + '">' +
               (isInc ? '+' : '-') + ' ' + formatBRL(tx.amount) + '</span></div>';
           }).join('');
         }
 
-        renderDashboardCharts(list);
+        renderDashboardCharts(periodList);
       }
 
-      function renderDashboardCharts(list) {
+      function renderDashboardCharts(periodList) {
         try {
           var isDark = state.theme === 'dark';
           var textColor = isDark ? '#94a3b8' : '#475569';
           var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
 
+          // Saídas por categoria (exclui transferências/aportes)
           var expByCat = {};
-          list.filter(function (t) { return t.type === 'expense'; }).forEach(function (t) {
+          periodList.filter(function (t) { return t.type === 'expense' && !t.transfer; }).forEach(function (t) {
             expByCat[t.categoryId] = (expByCat[t.categoryId] || 0) + t.amount;
           });
           var catIds = Object.keys(expByCat);
@@ -1495,7 +2058,7 @@
               data: {
                 labels: catIds.map(function (id) { return getCategoryById(id).name; }),
                 datasets: [{
-                  data: catIds.map(function (id) { return expByCat[id]; }),
+                  data: catIds.map(function (id) { return expByCat[id] / 100; }),
                   backgroundColor: catIds.map(function (id) { return getCategoryById(id).color; }),
                   borderWidth: 0
                 }]
@@ -1506,15 +2069,16 @@
                 cutout: '66%',
                 plugins: {
                   legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
-                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + formatBRL(ctx.raw); } } }
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + formatBRL(Math.round(ctx.raw * 100)); } } }
                 }
               }
             });
           }
 
+          // Entradas vs Saídas por mês (respeitando filtro de período e excluindo transferências)
           var monthly = {};
-          state.transactions.forEach(function (t) {
-            if (!t.date) return;
+          periodList.forEach(function (t) {
+            if (!t.date || t.transfer) return;
             var ym = t.date.slice(0, 7);
             if (!monthly[ym]) monthly[ym] = { income: 0, expense: 0 };
             monthly[ym][t.type] += t.amount;
@@ -1540,8 +2104,8 @@
                   return mNames[parseInt(p[1], 10) - 1] + '/' + p[0].slice(2);
                 }),
                 datasets: [
-                  { label: 'Entradas', data: months.map(function (ym) { return monthly[ym].income; }), backgroundColor: '#10b981', borderRadius: 6 },
-                  { label: 'Saídas', data: months.map(function (ym) { return monthly[ym].expense; }), backgroundColor: '#f43f5e', borderRadius: 6 }
+                  { label: 'Entradas', data: months.map(function (ym) { return monthly[ym].income / 100; }), backgroundColor: '#10b981', borderRadius: 6 },
+                  { label: 'Saídas', data: months.map(function (ym) { return monthly[ym].expense / 100; }), backgroundColor: '#f43f5e', borderRadius: 6 }
                 ]
               },
               options: {
@@ -1553,7 +2117,7 @@
                 },
                 plugins: {
                   legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
-                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + formatBRL(ctx.raw); } } }
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + formatBRL(Math.round(ctx.raw * 100)); } } }
                 }
               }
             });
@@ -1570,7 +2134,11 @@
         var tbody = document.getElementById('transactionsTableBody');
 
         var filtered = state.transactions.filter(function (tx) {
-          if (typeF !== 'all' && tx.type !== typeF) return false;
+          if (typeF === 'transfer') {
+            if (!tx.transfer) return false;
+          } else if (typeF !== 'all') {
+            if (tx.type !== typeF || tx.transfer) return false;
+          }
           if (catF !== 'all' && tx.categoryId !== catF) return false;
           if (search) {
             var haystack = ((tx.description || '') + ' ' + (tx.note || '')).toLowerCase();
@@ -1589,10 +2157,13 @@
         tbody.innerHTML = filtered.map(function (tx) {
           var cat = getCategoryById(tx.categoryId);
           var isInc = tx.type === 'income';
+          var transferBadge = tx.transfer
+            ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Transferência</span>'
+            : '';
           return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
             '<td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400">' + formatDateBR(tx.date) + '</td>' +
             '<td class="py-3 px-2">' +
-              '<div class="font-medium">' + escapeHtml(tx.description) + '</div>' +
+              '<div class="font-medium flex items-center flex-wrap">' + escapeHtml(tx.description) + transferBadge + '</div>' +
               (tx.note ? '<div class="text-xs text-slate-400">' + escapeHtml(tx.note) + '</div>' : '') +
             '</td>' +
             '<td class="py-3 px-2 whitespace-nowrap">' +
@@ -1601,7 +2172,7 @@
                 escapeHtml(cat.name) +
               '</span>' +
             '</td>' +
-            '<td class="py-3 px-2 whitespace-nowrap text-right font-semibold ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
+            '<td class="py-3 px-2 whitespace-nowrap text-right font-semibold ' + (tx.transfer ? 'text-indigo-600 dark:text-indigo-400' : (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')) + '">' +
               (isInc ? '+' : '-') + ' ' + formatBRL(tx.amount) +
             '</td>' +
             '<td class="py-3 px-2 whitespace-nowrap text-right">' +
@@ -1659,6 +2230,7 @@
         yieldEl.className = 'text-2xl font-bold mt-2 ' + (totalYield >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
 
         var tbody = document.getElementById('investmentsTableBody');
+        var nowTs = Date.now();
         if (!state.investments.length) {
           tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-sm text-slate-400">Nenhum investimento cadastrado ainda.</td></tr>';
         } else {
@@ -1667,19 +2239,27 @@
             var pct = inv.applied > 0 ? (diff / inv.applied) * 100 : 0;
             var s = diff >= 0 ? '+' : '';
             var hasTicker = inv.ticker && Number(inv.quantity) > 0;
-            var avgPrice = hasTicker ? (inv.applied / inv.quantity) : 0;
+            var avgPriceFloat = hasTicker ? ((inv.applied / 100) / inv.quantity) : 0;
             var dayPct = typeof inv.dayChangePct === 'number' ? inv.dayChangePct : null;
+            var isStale = hasTicker && inv.lastQuoteAt && (nowTs - inv.lastQuoteAt > 24 * 60 * 60 * 1000);
 
             var qtyAvgHtml = hasTicker
-              ? '<div class="font-medium">' + formatQty(inv.quantity) + ' un.</div><div class="text-xs text-slate-400">PM: ' + formatBRL(avgPrice) + '</div>'
+              ? '<div class="font-medium">' + formatQty(inv.quantity) + ' un.</div><div class="text-xs text-slate-400">PM: ' + formatUnitPriceBRL(avgPriceFloat) + '</div>'
               : '<span class="text-xs text-slate-400">—</span>';
 
-            var unitQuoteHtml = hasTicker && inv.lastUnitPrice
-              ? '<div class="font-semibold">' + formatBRL(inv.lastUnitPrice) + '</div>' +
-                (dayPct !== null
-                  ? '<div class="text-[11px] font-medium ' + (dayPct >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">Hoje: ' + (dayPct >= 0 ? '+' : '') + dayPct.toFixed(2).replace('.', ',') + '%</div>'
-                  : '')
-              : '<span class="text-xs text-slate-400">Manual</span>';
+            var unitQuoteHtml = '<span class="text-xs text-slate-400">Manual</span>';
+            if (hasTicker) {
+              if (inv.quoteStatus === 'error' || !inv.lastUnitPrice) {
+                unitQuoteHtml = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Sem cotação</span>';
+              } else {
+                unitQuoteHtml = '<div class="font-semibold">' + formatUnitPriceBRL(inv.lastUnitPrice) + '</div>' +
+                  (isStale
+                    ? '<div class="text-[11px] font-semibold text-amber-500">Desatualizada</div>'
+                    : (dayPct !== null
+                      ? '<div class="text-[11px] font-medium ' + (dayPct >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">Hoje: ' + (dayPct >= 0 ? '+' : '') + dayPct.toFixed(2).replace('.', ',') + '%</div>'
+                      : ''));
+              }
+            }
 
             return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
               '<td class="py-3 px-2">' +
@@ -1719,6 +2299,7 @@
           var textColor = isDark ? '#94a3b8' : '#475569';
           var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
 
+          // 1. Alocação por Classe
           var byClass = {};
           state.investments.forEach(function (i) {
             byClass[i.assetClass] = (byClass[i.assetClass] || 0) + i.current;
@@ -1741,7 +2322,7 @@
               data: {
                 labels: classes,
                 datasets: [{
-                  data: classes.map(function (c) { return byClass[c]; }),
+                  data: classes.map(function (c) { return byClass[c] / 100; }),
                   backgroundColor: classes.map(function (_, idx) { return palette[idx % palette.length]; }),
                   borderWidth: 0
                 }]
@@ -1752,79 +2333,57 @@
                 cutout: '66%',
                 plugins: {
                   legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
-                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + formatBRL(ctx.raw); } } }
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + formatBRL(Math.round(ctx.raw * 100)); } } }
                 }
               }
             });
           }
 
+          // 2. Evolução Real por Snapshots Diários
           var evoCanvas = document.getElementById('investmentEvolutionChart');
           var evoEmpty = document.getElementById('invEvolutionEmpty');
           if (charts.evolution) { charts.evolution.destroy(); charts.evolution = null; }
 
-          if (!state.investments.length || typeof window.Chart === 'undefined') {
+          var snaps = Array.isArray(state.snapshots) ? state.snapshots : [];
+          if (snaps.length < 2 || typeof window.Chart === 'undefined') {
             evoCanvas.classList.add('hidden');
             evoEmpty.classList.remove('hidden');
+            evoEmpty.textContent = snaps.length === 1
+              ? 'Histórico em construção (1 dia registrado: ' + formatDateBR(snaps[0].date) + '). A curva de evolução aparecerá automaticamente a partir do próximo dia.'
+              : 'O histórico diário será construído automaticamente conforme seus investimentos e cotações forem atualizados ao longo dos dias.';
           } else {
             evoCanvas.classList.remove('hidden');
             evoEmpty.classList.add('hidden');
 
-            var byMonth = {};
-            state.investments.forEach(function (i) {
-              var ym = (i.date && i.date.length >= 7) ? i.date.slice(0, 7) : getTodayISO().slice(0, 7);
-              if (!byMonth[ym]) byMonth[ym] = { applied: 0, current: 0 };
-              byMonth[ym].applied += i.applied;
-              byMonth[ym].current += i.current;
-            });
-
-            var sortedMonths = Object.keys(byMonth).sort();
-            var mNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-            var labels = [];
-            var accApplied = [];
-            var accCurrent = [];
-            var sumA = 0;
-            var sumC = 0;
-
-            if (sortedMonths.length === 1) {
-              labels.push('Início');
-              accApplied.push(0);
-              accCurrent.push(0);
-            }
-
-            sortedMonths.forEach(function (ym) {
-              sumA += byMonth[ym].applied;
-              sumC += byMonth[ym].current;
-              var p = ym.split('-');
-              labels.push(mNames[parseInt(p[1], 10) - 1] + '/' + p[0].slice(2));
-              accApplied.push(sumA);
-              accCurrent.push(sumC);
-            });
-
+            var visibleSnaps = snaps.slice(-60);
             charts.evolution = new window.Chart(evoCanvas, {
               type: 'line',
               data: {
-                labels: labels,
+                labels: visibleSnaps.map(function (s) {
+                  var p = s.date.split('-');
+                  return p[2] + '/' + p[1];
+                }),
                 datasets: [
                   {
                     label: 'Patrimônio Atual',
-                    data: accCurrent,
+                    data: visibleSnaps.map(function (s) { return s.current / 100; }),
                     borderColor: '#10b981',
                     backgroundColor: 'rgba(16, 185, 129, 0.14)',
                     fill: true,
-                    tension: 0.35,
-                    pointRadius: 4,
-                    pointHoverRadius: 6
+                    tension: 0.3,
+                    pointRadius: 3,
+                    pointHoverRadius: 5
                   },
                   {
                     label: 'Total Aplicado',
-                    data: accApplied,
+                    data: visibleSnaps.map(function (s) { return s.applied / 100; }),
                     borderColor: '#6366f1',
                     backgroundColor: 'transparent',
                     borderDash: [5, 5],
                     fill: false,
-                    tension: 0.35,
-                    pointRadius: 3,
-                    pointHoverRadius: 5
+                    tension: 0.3,
+                    pointRadius: 2,
+                    pointHoverRadius: 4
                   }
                 ]
               },
@@ -1837,7 +2396,7 @@
                 },
                 plugins: {
                   legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 12 } },
-                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + formatBRL(ctx.raw); } } }
+                  tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.dataset.label + ': ' + formatBRL(Math.round(ctx.raw * 100)); } } }
                 }
               }
             });
@@ -1857,25 +2416,25 @@
       }
 
       // =========================================================================
-      // AÇÕES DE INVESTIMENTOS (APORTE / RESGATE / ATUALIZAR)
+      // AÇÕES DE INVESTIMENTOS E EXCLUSÕES SEGURAS
       // =========================================================================
       function openAporteModal(id) {
         var inv = state.investments.find(function (i) { return i.id === id; });
         if (!inv) return;
         var hasTicker = inv.ticker && Number(inv.quantity) > 0;
         var qtyField = hasTicker
-          ? '<div><label class="block text-xs font-medium mb-1">Quantidade de Cotas Compradas (' + escapeHtml(inv.ticker) + ')</label>' +
-            '<input type="number" id="modalAporteQty" step="any" min="0.000001" placeholder="Ex: 10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
+          ? '<div><label for="modalAporteQty" class="block text-xs font-medium mb-1">Quantidade de Cotas Compradas (' + escapeHtml(inv.ticker) + ')</label>' +
+            '<input type="text" inputmode="decimal" id="modalAporteQty" placeholder="Ex: 10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
           : '';
 
         openGenericModal(
           'Novo Aporte — ' + inv.name,
           '<div class="space-y-3">' +
             qtyField +
-            '<div><label class="block text-xs font-medium mb-1">Valor Total do Aporte (R$)</label>' +
-            '<input type="number" id="modalAporteVal" step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
-            '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalAporteDeduct" checked class="w-4 h-4 rounded" />' +
-            '<span class="text-xs">Descontar do saldo (saída em Investimentos)</span></label></div>',
+            '<div><label for="modalAporteVal" class="block text-xs font-medium mb-1">Valor Total do Aporte (R$)</label>' +
+            '<input type="text" inputmode="decimal" id="modalAporteVal" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<label for="modalAporteDeduct" class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalAporteDeduct" checked class="w-4 h-4 rounded" />' +
+            '<span class="text-xs">Descontar do saldo (transferência em Investimentos)</span></label></div>',
           '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
           '<button type="button" data-action="confirm-aporte" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Confirmar Aporte</button>'
         );
@@ -1887,18 +2446,19 @@
         var hasTicker = inv.ticker && Number(inv.quantity) > 0;
         var qtyInfo = hasTicker
           ? '<p class="text-xs">Posição atual: <strong>' + formatQty(inv.quantity) + ' cotas</strong> (' + formatBRL(inv.current) + ')</p>' +
-            '<div><label class="block text-xs font-medium mb-1">Quantidade de Cotas Vendidas</label>' +
-            '<input type="number" id="modalResgateQty" step="any" min="0.000001" max="' + inv.quantity + '" value="' + inv.quantity + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
-          : '<p class="text-xs">Saldo atual do ativo: <strong>' + formatBRL(inv.current) + '</strong></p>';
+            '<div><label for="modalResgateQty" class="block text-xs font-medium mb-1">Quantidade de Cotas Vendidas</label>' +
+            '<input type="text" inputmode="decimal" id="modalResgateQty" value="' + escapeHtml(String(inv.quantity).replace('.', ',')) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
+          : '<p class="text-xs">Saldo atual do ativo: <strong>' + formatBRL(inv.current) + '</strong></p>' +
+            '<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/70 p-2.5 rounded-xl">Em resgates parciais, o valor aplicado é reduzido na mesma proporção do valor resgatado sobre o saldo atual.</p>';
 
         openGenericModal(
           'Resgatar — ' + inv.name,
           '<div class="space-y-3">' +
             qtyInfo +
-            '<div><label class="block text-xs font-medium mb-1">Valor Recebido no Resgate (R$)</label>' +
-            '<input type="number" id="modalResgateVal" step="0.01" min="0.01" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
-            '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalResgateCredit" checked class="w-4 h-4 rounded" />' +
-            '<span class="text-xs">Creditar no saldo (entrada em Resgate de Investimento)</span></label></div>',
+            '<div><label for="modalResgateVal" class="block text-xs font-medium mb-1">Valor Recebido no Resgate (R$)</label>' +
+            '<input type="text" inputmode="decimal" id="modalResgateVal" value="' + centsToInputStr(inv.current) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<label for="modalResgateCredit" class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalResgateCredit" checked class="w-4 h-4 rounded" />' +
+            '<span class="text-xs">Creditar no saldo (transferência em Resgate de Investimento)</span></label></div>',
           '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
           '<button type="button" data-action="confirm-resgate" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">Confirmar Resgate</button>'
         );
@@ -1910,10 +2470,10 @@
         var hasTicker = inv.ticker && Number(inv.quantity) > 0;
         var tickerFields = hasTicker
           ? '<div class="grid grid-cols-2 gap-3">' +
-              '<div><label class="block text-xs font-medium mb-1">Ticker</label>' +
+              '<div><label for="modalUpdateTicker" class="block text-xs font-medium mb-1">Ticker</label>' +
               '<input type="text" id="modalUpdateTicker" value="' + escapeHtml(inv.ticker) + '" class="w-full uppercase rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm" /></div>' +
-              '<div><label class="block text-xs font-medium mb-1">Quantidade Cotas</label>' +
-              '<input type="number" id="modalUpdateQty" step="any" min="0.000001" value="' + inv.quantity + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm" /></div>' +
+              '<div><label for="modalUpdateQty" class="block text-xs font-medium mb-1">Quantidade Cotas</label>' +
+              '<input type="text" inputmode="decimal" id="modalUpdateQty" value="' + escapeHtml(String(inv.quantity).replace('.', ',')) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm" /></div>' +
             '</div>'
           : '';
 
@@ -1921,13 +2481,79 @@
           'Atualizar Ativo — ' + inv.name,
           '<div class="space-y-3">' +
             tickerFields +
-            '<div><label class="block text-xs font-medium mb-1">Total Aplicado (R$)</label>' +
-            '<input type="number" id="modalUpdateAppliedVal" step="0.01" min="0" value="' + inv.applied + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
-            '<div><label class="block text-xs font-medium mb-1">Valor Atual Total (R$)</label>' +
-            '<input type="number" id="modalUpdateInvVal" step="0.01" min="0" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<div><label for="modalUpdateAppliedVal" class="block text-xs font-medium mb-1">Total Aplicado (R$)</label>' +
+            '<input type="text" inputmode="decimal" id="modalUpdateAppliedVal" value="' + centsToInputStr(inv.applied) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<div><label for="modalUpdateInvVal" class="block text-xs font-medium mb-1">Valor Atual Total (R$)</label>' +
+            '<input type="text" inputmode="decimal" id="modalUpdateInvVal" value="' + centsToInputStr(inv.current) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
           '</div>',
           '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
           '<button type="button" data-action="confirm-inv-update" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Salvar</button>'
+        );
+      }
+
+      function confirmDeleteTransaction(id) {
+        var tx = state.transactions.find(function (t) { return t.id === id; });
+        if (!tx) return;
+        var transferWarn = tx.transfer
+          ? '<p class="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300"><strong>Atenção:</strong> este lançamento é uma transferência vinculada a investimentos. Excluí-lo não alterará o ativo na aba Investimentos.</p>'
+          : '';
+        openGenericModal(
+          'Excluir lançamento?',
+          '<p>Deseja excluir <strong>' + escapeHtml(tx.description) + '</strong> (' + formatBRL(tx.amount) + ')?</p>' + transferWarn,
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="execute-delete-tx" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Excluir</button>'
+        );
+      }
+
+      function confirmDeleteInvestment(id) {
+        var inv = state.investments.find(function (i) { return i.id === id; });
+        if (!inv) return;
+        openGenericModal(
+          'Excluir investimento?',
+          '<p>Deseja remover <strong>' + escapeHtml(inv.name) + '</strong> (' + formatBRL(inv.current) + ') da sua carteira? Lançamentos anteriores no histórico não serão apagados.</p>',
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="execute-delete-inv" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Excluir</button>'
+        );
+      }
+
+      function confirmDeleteCategory(id) {
+        var cat = state.categories.find(function (c) { return c.id === id; });
+        if (!cat || cat.isDefault) return;
+        var usedTxs = state.transactions.filter(function (t) { return t.categoryId === id; });
+
+        if (!usedTxs.length) {
+          openGenericModal(
+            'Excluir categoria?',
+            '<p>Deseja excluir a categoria <strong>' + escapeHtml(cat.name) + '</strong>?</p>',
+            '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+            '<button type="button" data-action="execute-delete-cat" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Excluir</button>'
+          );
+          return;
+        }
+
+        var alternatives = state.categories.filter(function (c) { return c.id !== id && c.type === cat.type; });
+        if (!alternatives.length) {
+          openGenericModal(
+            'Categoria em uso',
+            '<p>A categoria <strong>' + escapeHtml(cat.name) + '</strong> possui ' + usedTxs.length + ' lançamento(s) e não há outra categoria do mesmo tipo para reatribuí-los. Crie outra categoria primeiro.</p>',
+            '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Entendi</button>'
+          );
+          return;
+        }
+
+        var optionsHtml = alternatives.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
+        }).join('');
+
+        openGenericModal(
+          'Reatribuir e excluir categoria',
+          '<div class="space-y-3">' +
+            '<p>A categoria <strong>' + escapeHtml(cat.name) + '</strong> está em uso em <strong>' + usedTxs.length + ' lançamento(s)</strong>. Escolha para qual categoria movê-los antes de excluir:</p>' +
+            '<div><label for="modalReassignCat" class="block text-xs font-medium mb-1">Nova categoria para os lançamentos</label>' +
+            '<select id="modalReassignCat" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm">' + optionsHtml + '</select></div>' +
+          '</div>',
+          '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+          '<button type="button" data-action="execute-delete-cat-reassign" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Reatribuir e Excluir</button>'
         );
       }
 
@@ -1949,27 +2575,34 @@
 
       function loadDemoData() {
         var now = new Date();
+        var nowTs = Date.now();
         var y = now.getFullYear();
         var m = String(now.getMonth() + 1).padStart(2, '0');
         var prev = new Date(y, now.getMonth() - 1, 10);
         var py = prev.getFullYear();
         var pm = String(prev.getMonth() + 1).padStart(2, '0');
 
+        var invPetrId = genId('inv');
         state.transactions = [
-          { id: genId('tx'), type: 'income', description: 'Salário Mensal', amount: 5500, categoryId: 'cat_salario', date: y + '-' + m + '-05', note: '' },
-          { id: genId('tx'), type: 'expense', description: 'Aluguel e Condomínio', amount: 1850, categoryId: 'cat_obrig', date: y + '-' + m + '-06', note: '' },
-          { id: genId('tx'), type: 'expense', description: 'Supermercado', amount: 820, categoryId: 'cat_alim', date: y + '-' + m + '-08', note: '' },
-          { id: genId('tx'), type: 'expense', description: 'Assinaturas e Internet', amount: 179.90, categoryId: 'cat_assin', date: y + '-' + m + '-10', note: '' },
-          { id: genId('tx'), type: 'expense', description: 'Aporte: Petrobras PN (PETR4)', amount: 3600, categoryId: 'cat_invest', date: y + '-' + m + '-11', note: 'Descontado automaticamente' },
-          { id: genId('tx'), type: 'income', description: 'Projeto Freelance', amount: 900, categoryId: 'cat_freelance', date: y + '-' + m + '-14', note: '' },
-          { id: genId('tx'), type: 'income', description: 'Salário Mês Anterior', amount: 5500, categoryId: 'cat_salario', date: py + '-' + pm + '-05', note: '' },
-          { id: genId('tx'), type: 'expense', description: 'Despesas Mês Anterior', amount: 2740, categoryId: 'cat_obrig', date: py + '-' + pm + '-08', note: '' }
+          { id: genId('tx'), type: 'income', description: 'Salário Mensal', amount: 550000, categoryId: 'cat_salario', date: y + '-' + m + '-05', note: '', transfer: false, investmentId: null, updatedAt: nowTs },
+          { id: genId('tx'), type: 'expense', description: 'Aluguel e Condomínio', amount: 185000, categoryId: 'cat_obrig', date: y + '-' + m + '-06', note: '', transfer: false, investmentId: null, updatedAt: nowTs },
+          { id: genId('tx'), type: 'expense', description: 'Supermercado', amount: 82000, categoryId: 'cat_alim', date: y + '-' + m + '-08', note: '', transfer: false, investmentId: null, updatedAt: nowTs },
+          { id: genId('tx'), type: 'expense', description: 'Assinaturas e Internet', amount: 17990, categoryId: 'cat_assin', date: y + '-' + m + '-10', note: '', transfer: false, investmentId: null, updatedAt: nowTs },
+          { id: genId('tx'), type: 'expense', description: 'Aporte: Petrobras PN (PETR4)', amount: 360000, categoryId: 'cat_invest', date: y + '-' + m + '-11', note: 'Descontado automaticamente', transfer: true, investmentId: invPetrId, updatedAt: nowTs },
+          { id: genId('tx'), type: 'income', description: 'Projeto Freelance', amount: 90000, categoryId: 'cat_freelance', date: y + '-' + m + '-14', note: '', transfer: false, investmentId: null, updatedAt: nowTs },
+          { id: genId('tx'), type: 'income', description: 'Salário Mês Anterior', amount: 550000, categoryId: 'cat_salario', date: py + '-' + pm + '-05', note: '', transfer: false, investmentId: null, updatedAt: nowTs },
+          { id: genId('tx'), type: 'expense', description: 'Despesas Mês Anterior', amount: 274000, categoryId: 'cat_obrig', date: py + '-' + pm + '-08', note: '', transfer: false, investmentId: null, updatedAt: nowTs }
         ];
 
         state.investments = [
-          { id: genId('inv'), ticker: 'PETR4', name: 'Petrobras PN', assetClass: 'Ações', quantity: 100, applied: 3600, current: 3600, date: y + '-' + m + '-11' },
-          { id: genId('inv'), ticker: 'HGLG11', name: 'CSHG Logística FII', assetClass: 'FIIs', quantity: 15, applied: 2350, current: 2350, date: y + '-' + m + '-07' },
-          { id: genId('inv'), name: 'Tesouro Selic 2029', assetClass: 'Tesouro', applied: 5000, current: 5420, date: py + '-' + pm + '-02' }
+          { id: invPetrId, ticker: 'PETR4', name: 'Petrobras PN', assetClass: 'Ações', quantity: 100, applied: 360000, current: 360000, date: y + '-' + m + '-11', updatedAt: nowTs },
+          { id: genId('inv'), ticker: 'VALE3', name: 'Vale ON', assetClass: 'Ações', quantity: 30, applied: 180000, current: 180000, date: y + '-' + m + '-07', updatedAt: nowTs },
+          { id: genId('inv'), name: 'Tesouro Selic 2029', assetClass: 'Tesouro', applied: 500000, current: 542000, date: py + '-' + pm + '-02', updatedAt: nowTs }
+        ];
+
+        state.snapshots = [
+          { date: py + '-' + pm + '-15', applied: 500000, current: 525000 },
+          { date: getTodayISO(), applied: 1040000, current: 1082000 }
         ];
 
         saveState();
@@ -1979,9 +2612,49 @@
       }
 
       // =========================================================================
-      // DELEGAÇÃO GLOBAL DE CLIQUES E FORMULÁRIOS
+      // DELEGAÇÃO GLOBAL DE CLIQUES, TECLADO E FORMULÁRIOS
       // =========================================================================
       function bindEvents() {
+        // Fechar modal com Esc e Focus Trap com Tab
+        document.addEventListener('keydown', function (e) {
+          var openModal = getOpenModal();
+          if (!openModal) return;
+
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeAllModals();
+            return;
+          }
+
+          if (e.key === 'Tab') {
+            var focusables = getFocusableElements(openModal);
+            if (!focusables.length) return;
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (e.shiftKey) {
+              if (document.activeElement === first || !openModal.contains(document.activeElement)) {
+                e.preventDefault();
+                last.focus();
+              }
+            } else {
+              if (document.activeElement === last || !openModal.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+          }
+        });
+
+        // Fechar modal ao clicar no fundo escuro
+        document.querySelectorAll('.modal-backdrop').forEach(function (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+              closeAllModals();
+            }
+          });
+        });
+
+        // Delegação de cliques para TODOS os botões data-action
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('[data-action]');
           if (!btn) return;
@@ -1999,6 +2672,23 @@
             toggleTheme();
           } else if (action === 'refresh-quotes-now') {
             refreshAllMarketQuotes(true);
+          } else if (action === 'open-brapi-modal') {
+            openBrapiModal();
+          } else if (action === 'save-brapi-token') {
+            var tok = (document.getElementById('modalBrapiTokenInput').value || '').trim();
+            if (tok) {
+              localStorage.setItem(BRAPI_TOKEN_KEY, tok);
+              showToast('Token da brapi.dev salvo!');
+            } else {
+              localStorage.removeItem(BRAPI_TOKEN_KEY);
+              showToast('Token removido.');
+            }
+            closeAllModals();
+            refreshAllMarketQuotes(true);
+          } else if (action === 'clear-brapi-token') {
+            localStorage.removeItem(BRAPI_TOKEN_KEY);
+            closeAllModals();
+            showToast('Token da brapi.dev removido.');
           } else if (action === 'lookup-single-ticker') {
             var cls = document.getElementById('invClass').value;
             var ticker = document.getElementById('invTicker').value;
@@ -2014,22 +2704,23 @@
                 if (!document.getElementById('invName').value.trim()) {
                   document.getElementById('invName').value = q.name;
                 }
-                var qty = parseFloat(document.getElementById('invQty').value);
-                if (!document.getElementById('invAvgPrice').value) {
-                  document.getElementById('invAvgPrice').value = q.price.toFixed(2);
+                var qty = parseDecimalNumber(document.getElementById('invQty').value);
+                if (!document.getElementById('invAvgPrice').value.trim()) {
+                  document.getElementById('invAvgPrice').value = q.price.toFixed(2).replace('.', ',');
                 }
                 if (qty > 0) {
-                  var totalNow = (qty * q.price).toFixed(2);
-                  document.getElementById('invCurrent').value = totalNow;
-                  document.getElementById('invCurrent').dataset.manualEdited = '1';
-                  if (!document.getElementById('invApplied').value) {
-                    document.getElementById('invApplied').value = totalNow;
+                  var totalNowCents = Math.round(qty * q.price * 100);
+                  var formattedNow = centsToInputStr(totalNowCents);
+                  document.getElementById('invCurrent').value = formattedNow;
+                  isInvCurrentManual = true;
+                  if (!document.getElementById('invApplied').value.trim()) {
+                    document.getElementById('invApplied').value = formattedNow;
                   }
                 }
-                showToast(q.ticker + ': ' + formatBRL(q.price));
+                showToast(q.ticker + ': ' + formatUnitPriceBRL(q.price));
               })
               .catch(function (err) {
-                showToast(err.message || 'Ativo não encontrado.', 'error');
+                showToast(err.userMessage || err.message || 'Ativo não encontrado.', 'error');
               })
               .finally(function () {
                 btn.disabled = false;
@@ -2040,55 +2731,88 @@
           } else if (action === 'edit-tx') {
             openTxModal(id);
           } else if (action === 'delete-tx') {
-            state.transactions = state.transactions.filter(function (t) { return t.id !== id; });
+            confirmDeleteTransaction(id);
+          } else if (action === 'execute-delete-tx') {
+            var txIdx = state.transactions.findIndex(function (t) { return t.id === id; });
+            if (txIdx === -1) return;
+            var removedTx = state.transactions.splice(txIdx, 1)[0];
             saveState();
+            closeAllModals();
             renderAll();
-            showToast('Lançamento excluído.');
+            showToast('Lançamento excluído.', 'info', { kind: 'tx', item: removedTx, index: txIdx });
           } else if (action === 'set-tx-type') {
             setTxType(btn.getAttribute('data-type'));
           } else if (action === 'delete-cat') {
+            confirmDeleteCategory(id);
+          } else if (action === 'execute-delete-cat') {
+            var catIdx = state.categories.findIndex(function (c) { return c.id === id; });
+            if (catIdx === -1) return;
+            var removedCat = state.categories.splice(catIdx, 1)[0];
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast('Categoria excluída.', 'info', { kind: 'cat', item: removedCat, index: catIdx });
+          } else if (action === 'execute-delete-cat-reassign') {
+            var newCatId = document.getElementById('modalReassignCat').value;
+            if (!newCatId) return;
+            var nowTs = Date.now();
+            state.transactions.forEach(function (t) {
+              if (t.categoryId === id) {
+                t.categoryId = newCatId;
+                t.updatedAt = nowTs;
+              }
+            });
             state.categories = state.categories.filter(function (c) { return c.id !== id; });
             saveState();
+            closeAllModals();
             renderAll();
-            showToast('Categoria excluída.');
+            showToast('Categoria excluída e lançamentos reatribuídos.');
           } else if (action === 'inv-aporte') {
             openAporteModal(id);
           } else if (action === 'confirm-aporte') {
-            var valA = parseFloat(document.getElementById('modalAporteVal').value);
+            var valCentsA = parseBRLInputToCents(document.getElementById('modalAporteVal').value);
             var deduct = document.getElementById('modalAporteDeduct').checked;
             var invA = state.investments.find(function (i) { return i.id === id; });
-            if (!invA || isNaN(valA) || valA <= 0) return;
+            if (!invA || isNaN(valCentsA) || valCentsA <= 0) {
+              showToast('Informe um valor válido para o aporte.', 'error');
+              return;
+            }
 
             var qtyInputA = document.getElementById('modalAporteQty');
             if (qtyInputA && invA.ticker) {
-              var addQty = parseFloat(qtyInputA.value);
+              var addQty = parseDecimalNumber(qtyInputA.value);
               if (isNaN(addQty) || addQty <= 0) {
                 showToast('Informe a quantidade de cotas compradas.', 'error');
                 return;
               }
               invA.quantity = (Number(invA.quantity) || 0) + addQty;
-              invA.applied += valA;
+              invA.applied += valCentsA;
               if (invA.lastUnitPrice > 0) {
-                invA.current = Number((invA.quantity * invA.lastUnitPrice).toFixed(2));
+                invA.current = Math.round(invA.quantity * invA.lastUnitPrice * 100);
               } else {
-                invA.current += valA;
+                invA.current += valCentsA;
               }
             } else {
-              invA.applied += valA;
-              invA.current += valA;
+              invA.applied += valCentsA;
+              invA.current += valCentsA;
             }
+            invA.updatedAt = Date.now();
 
             if (deduct) {
               state.transactions.push({
                 id: genId('tx'),
                 type: 'expense',
                 description: 'Aporte: ' + (invA.ticker ? invA.ticker + ' - ' : '') + invA.name,
-                amount: valA,
+                amount: valCentsA,
                 categoryId: 'cat_invest',
                 date: getTodayISO(),
-                note: 'Aporte em investimento'
+                note: 'Aporte em investimento',
+                transfer: true,
+                investmentId: invA.id,
+                updatedAt: Date.now()
               });
             }
+            recordPortfolioSnapshot();
             saveState();
             closeAllModals();
             renderAll();
@@ -2096,34 +2820,39 @@
           } else if (action === 'inv-resgate') {
             openResgateModal(id);
           } else if (action === 'confirm-resgate') {
-            var valR = parseFloat(document.getElementById('modalResgateVal').value);
+            var valCentsR = parseBRLInputToCents(document.getElementById('modalResgateVal').value);
             var credit = document.getElementById('modalResgateCredit').checked;
             var invR = state.investments.find(function (i) { return i.id === id; });
-            if (!invR || isNaN(valR) || valR <= 0) return;
+            if (!invR || isNaN(valCentsR) || valCentsR <= 0) {
+              showToast('Informe um valor válido para o resgate.', 'error');
+              return;
+            }
 
             var qtyInputR = document.getElementById('modalResgateQty');
             if (qtyInputR && invR.ticker && Number(invR.quantity) > 0) {
-              var sellQty = parseFloat(qtyInputR.value);
+              var sellQty = parseDecimalNumber(qtyInputR.value);
               if (isNaN(sellQty) || sellQty <= 0) {
                 showToast('Informe a quantidade de cotas vendidas.', 'error');
                 return;
               }
               var ratioQ = Math.min(1, sellQty / invR.quantity);
               invR.quantity = Math.max(0, invR.quantity - sellQty);
-              invR.applied = Math.max(0, invR.applied * (1 - ratioQ));
+              invR.applied = Math.max(0, Math.round(invR.applied * (1 - ratioQ)));
               if (invR.lastUnitPrice > 0) {
-                invR.current = Number((invR.quantity * invR.lastUnitPrice).toFixed(2));
+                invR.current = Math.round(invR.quantity * invR.lastUnitPrice * 100);
               } else {
-                invR.current = Math.max(0, invR.current - valR);
+                invR.current = Math.max(0, invR.current - valCentsR);
               }
+              invR.updatedAt = Date.now();
               if (invR.quantity <= 0.000001) {
                 state.investments = state.investments.filter(function (i) { return i.id !== id; });
               }
             } else {
-              var ratio = invR.current > 0 ? Math.min(1, valR / invR.current) : 1;
-              invR.current = Math.max(0, invR.current - valR);
-              invR.applied = Math.max(0, invR.applied * (1 - ratio));
-              if (invR.current <= 0.009) {
+              var ratio = invR.current > 0 ? Math.min(1, valCentsR / invR.current) : 1;
+              invR.current = Math.max(0, invR.current - valCentsR);
+              invR.applied = Math.max(0, Math.round(invR.applied * (1 - ratio)));
+              invR.updatedAt = Date.now();
+              if (invR.current <= 0) {
                 state.investments = state.investments.filter(function (i) { return i.id !== id; });
               }
             }
@@ -2133,12 +2862,16 @@
                 id: genId('tx'),
                 type: 'income',
                 description: 'Resgate: ' + (invR.ticker ? invR.ticker + ' - ' : '') + invR.name,
-                amount: valR,
+                amount: valCentsR,
                 categoryId: 'cat_resgate',
                 date: getTodayISO(),
-                note: 'Resgate de investimento'
+                note: 'Resgate de investimento',
+                transfer: true,
+                investmentId: invR.id,
+                updatedAt: Date.now()
               });
             }
+            recordPortfolioSnapshot();
             saveState();
             closeAllModals();
             renderAll();
@@ -2146,31 +2879,102 @@
           } else if (action === 'inv-update') {
             openUpdateInvModal(id);
           } else if (action === 'confirm-inv-update') {
-            var valU = parseFloat(document.getElementById('modalUpdateInvVal').value);
-            var appU = parseFloat(document.getElementById('modalUpdateAppliedVal').value);
+            var valCentsU = parseBRLInputToCents(document.getElementById('modalUpdateInvVal').value);
+            var appCentsU = parseBRLInputToCents(document.getElementById('modalUpdateAppliedVal').value);
             var invU = state.investments.find(function (i) { return i.id === id; });
-            if (!invU || isNaN(valU) || valU < 0) return;
+            if (!invU || isNaN(valCentsU) || valCentsU < 0) {
+              showToast('Informe um valor atual válido.', 'error');
+              return;
+            }
 
-            invU.current = valU;
-            if (!isNaN(appU) && appU >= 0) invU.applied = appU;
+            invU.current = valCentsU;
+            if (!isNaN(appCentsU) && appCentsU >= 0) invU.applied = appCentsU;
 
             var upTicker = document.getElementById('modalUpdateTicker');
             var upQty = document.getElementById('modalUpdateQty');
             if (upTicker) invU.ticker = normalizeTicker(upTicker.value);
             if (upQty) {
-              var qVal = parseFloat(upQty.value);
+              var qVal = parseDecimalNumber(upQty.value);
               if (qVal > 0) invU.quantity = qVal;
             }
+            invU.updatedAt = Date.now();
 
+            recordPortfolioSnapshot();
             saveState();
             closeAllModals();
             renderAll();
             showToast('Ativo atualizado!');
           } else if (action === 'inv-delete') {
-            state.investments = state.investments.filter(function (i) { return i.id !== id; });
+            confirmDeleteInvestment(id);
+          } else if (action === 'execute-delete-inv') {
+            var invIdx = state.investments.findIndex(function (i) { return i.id === id; });
+            if (invIdx === -1) return;
+            var removedInv = state.investments.splice(invIdx, 1)[0];
+            recordPortfolioSnapshot();
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast('Ativo excluído.', 'info', { kind: 'inv', item: removedInv, index: invIdx });
+          } else if (action === 'undo-delete') {
+            if (!lastUndoAction) return;
+            var u = lastUndoAction;
+            lastUndoAction = null;
+            if (u.kind === 'tx') {
+              state.transactions.splice(u.index, 0, u.item);
+            } else if (u.kind === 'cat') {
+              state.categories.splice(u.index, 0, u.item);
+            } else if (u.kind === 'inv') {
+              state.investments.splice(u.index, 0, u.item);
+              recordPortfolioSnapshot();
+            }
             saveState();
             renderAll();
-            showToast('Ativo excluído.');
+            showToast('Exclusão desfeita!');
+          } else if (action === 'resolve-cloud-conflict') {
+            if (!pendingCloudConflict) return;
+            var choice = btn.getAttribute('data-choice');
+            var docRef = pendingCloudConflict.docRef;
+            var remoteNorm = pendingCloudConflict.remoteNorm;
+            pendingCloudConflict = null;
+
+            if (choice === 'cloud') {
+              state.transactions = remoteNorm.transactions;
+              state.categories = remoteNorm.categories;
+              state.investments = remoteNorm.investments;
+              state.snapshots = remoteNorm.snapshots;
+              cloud.lastSyncedSig = getSyncSignature(state);
+              saveState(true);
+              showToast('Dados da nuvem aplicados.');
+            } else if (choice === 'merge') {
+              state.categories = ensureDefaultCategories(mergeById(state.categories, remoteNorm.categories));
+              state.transactions = mergeById(state.transactions, remoteNorm.transactions);
+              state.investments = mergeById(state.investments, remoteNorm.investments);
+              state.snapshots = mergeSnapshots(state.snapshots, remoteNorm.snapshots);
+              saveState(false);
+              showToast('Dados locais e da nuvem mesclados com sucesso!');
+            } else {
+              saveState(false);
+              showToast('Dados locais enviados para a nuvem.');
+            }
+
+            closeAllModals();
+            renderAll();
+            attachFirestoreListener(docRef);
+          } else if (action === 'confirm-import-backup') {
+            if (!pendingImportData) return;
+            state.transactions = pendingImportData.transactions;
+            state.categories = pendingImportData.categories;
+            state.investments = pendingImportData.investments;
+            state.snapshots = pendingImportData.snapshots;
+            var ignored = pendingImportData.discarded;
+            pendingImportData = null;
+            recordPortfolioSnapshot();
+            saveState();
+            closeAllModals();
+            renderAll();
+            showToast(ignored > 0
+              ? 'Backup importado! (' + ignored + ' registro(s) inválido(s) ignorado(s)).'
+              : 'Backup importado com sucesso!');
           } else if (action === 'open-cloud-modal') {
             openCloudModal();
           } else if (action === 'open-auth-modal') {
@@ -2179,6 +2983,7 @@
             setAuthMode(btn.getAttribute('data-mode'));
           } else if (action === 'disconnect-cloud') {
             localStorage.removeItem(FIREBASE_CFG_KEY);
+            if (cloud.unsub) { try { cloud.unsub(); } catch (err) {} cloud.unsub = null; }
             if (cloud.auth) { try { cloud.auth.signOut(); } catch (err) {} }
             cloud.configured = false;
             cloud.user = null;
@@ -2201,14 +3006,15 @@
           } else if (action === 'confirm-clear') {
             openGenericModal(
               'Limpar todos os dados?',
-              '<p>Isso apagará todos os lançamentos, investimentos e categorias personalizadas salvos neste dispositivo.</p>',
+              '<p>Isso apagará todos os lançamentos, investimentos, histórico e categorias personalizadas salvos neste dispositivo.</p>',
               '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
               '<button type="button" data-action="execute-clear" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sim, limpar tudo</button>'
             );
           } else if (action === 'execute-clear') {
             state.transactions = [];
             state.investments = [];
-            state.categories = DEFAULT_CATEGORIES.slice();
+            state.snapshots = [];
+            state.categories = DEFAULT_CATEGORIES.map(function (c) { return Object.assign({}, c); });
             saveState();
             closeAllModals();
             renderAll();
@@ -2218,16 +3024,21 @@
           }
         });
 
-        // Controles de Investimento (Classe, Quantidade, Preço Médio, Intervalo)
+        // Controles de Investimento (Classe, Quantidade, Preço Médio, Saldo Atual, Intervalo)
         document.getElementById('invClass').addEventListener('change', syncInvestmentFormFieldsUI);
         document.getElementById('invQty').addEventListener('input', recalculateFormFromQtyAndAvg);
         document.getElementById('invAvgPrice').addEventListener('input', recalculateFormFromQtyAndAvg);
         document.getElementById('invCurrent').addEventListener('input', function () {
-          this.dataset.manualEdited = '1';
+          if (this.value.trim() === '') {
+            isInvCurrentManual = false;
+            recalculateFormFromQtyAndAvg();
+          } else {
+            isInvCurrentManual = true;
+          }
         });
         document.getElementById('quoteRefreshIntervalSelect').addEventListener('change', function () {
           state.quoteSettings.intervalMinutes = parseInt(this.value, 10) || 0;
-          saveState();
+          saveState(true);
           scheduleQuoteAutoRefresh();
           showToast(
             state.quoteSettings.intervalMinutes > 0
@@ -2242,7 +3053,7 @@
         document.getElementById('filterType').addEventListener('change', renderTransactions);
         document.getElementById('filterCategory').addEventListener('change', renderTransactions);
 
-        // Importar JSON
+        // Importar JSON com validação e confirmação
         document.getElementById('importFileInput').addEventListener('change', function (e) {
           var file = e.target.files[0];
           if (!file) return;
@@ -2250,16 +3061,32 @@
           reader.onload = function (ev) {
             try {
               var imp = JSON.parse(ev.target.result);
-              if (!Array.isArray(imp.transactions)) throw new Error('inválido');
-              state.transactions = imp.transactions;
-              state.categories = Array.isArray(imp.categories) && imp.categories.length ? imp.categories : DEFAULT_CATEGORIES.slice();
-              state.investments = Array.isArray(imp.investments) ? imp.investments : [];
-              ensureDefaultCategories();
-              saveState();
-              renderAll();
-              showToast('Backup importado com sucesso!');
+              if (!imp || typeof imp !== 'object' || !Array.isArray(imp.transactions)) {
+                throw new Error('Formato de backup inválido.');
+              }
+              var validated = normalizeDataPayload(imp);
+              pendingImportData = validated;
+
+              var warnDiscarded = validated.discarded > 0
+                ? '<p class="text-xs text-amber-600 dark:text-amber-400"><strong>Aviso:</strong> ' + validated.discarded + ' registro(s) inválido(s) serão ignorados na importação.</p>'
+                : '';
+
+              openGenericModal(
+                'Confirmar importação de backup?',
+                '<div class="space-y-2.5">' +
+                  '<p>Os dados atuais deste dispositivo serão substituídos pelo arquivo selecionado:</p>' +
+                  '<ul class="text-xs space-y-1 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">' +
+                    '<li>• <strong>' + validated.transactions.length + '</strong> lançamento(s) válido(s)</li>' +
+                    '<li>• <strong>' + validated.investments.length + '</strong> investimento(s) válido(s)</li>' +
+                    '<li>• <strong>' + validated.categories.length + '</strong> categoria(s)</li>' +
+                  '</ul>' +
+                  warnDiscarded +
+                '</div>',
+                '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+                '<button type="button" data-action="confirm-import-backup" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Substituir Dados</button>'
+              );
             } catch (err) {
-              showToast('Arquivo JSON inválido.', 'error');
+              showToast('Arquivo JSON inválido ou corrompido.', 'error');
             }
             e.target.value = '';
           };
@@ -2270,16 +3097,31 @@
         document.getElementById('txForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var editId = document.getElementById('txEditId').value;
+          var amountCents = parseBRLInputToCents(document.getElementById('txAmount').value);
+          var desc = document.getElementById('txDesc').value.trim();
+          var catId = document.getElementById('txCategory').value;
+          var dateVal = document.getElementById('txDate').value;
+
+          if (!desc || isNaN(amountCents) || amountCents <= 0 || !isValidISODate(dateVal)) {
+            showToast('Preencha descrição, data e um valor positivo válido (ex: 150,50).', 'error');
+            return;
+          }
+
+          var existing = editId ? state.transactions.find(function (t) { return t.id === editId; }) : null;
+          var isTransfer = existing ? Boolean(existing.transfer) : (catId === 'cat_invest' || catId === 'cat_resgate');
+
           var obj = {
             id: editId || genId('tx'),
             type: document.getElementById('txType').value,
-            description: document.getElementById('txDesc').value.trim(),
-            amount: parseFloat(document.getElementById('txAmount').value),
-            categoryId: document.getElementById('txCategory').value,
-            date: document.getElementById('txDate').value,
-            note: document.getElementById('txNote').value.trim()
+            description: desc,
+            amount: amountCents,
+            categoryId: catId,
+            date: dateVal,
+            note: document.getElementById('txNote').value.trim(),
+            transfer: isTransfer,
+            investmentId: existing ? (existing.investmentId || null) : null,
+            updatedAt: Date.now()
           };
-          if (!obj.description || isNaN(obj.amount) || obj.amount <= 0) return;
 
           if (editId) {
             state.transactions = state.transactions.map(function (t) { return t.id === editId ? obj : t; });
@@ -2303,7 +3145,8 @@
             name: name,
             type: document.getElementById('catType').value,
             color: document.getElementById('catColor').value,
-            isDefault: false
+            isDefault: false,
+            updatedAt: Date.now()
           });
           document.getElementById('catName').value = '';
           saveState();
@@ -2316,29 +3159,34 @@
           e.preventDefault();
           var name = document.getElementById('invName').value.trim();
           var assetClass = document.getElementById('invClass').value;
-          var applied = parseFloat(document.getElementById('invApplied').value);
-          var current = parseFloat(document.getElementById('invCurrent').value);
+          var appliedCents = parseBRLInputToCents(document.getElementById('invApplied').value);
+          var currentCents = parseBRLInputToCents(document.getElementById('invCurrent').value);
           var date = document.getElementById('invDate').value;
           var deduct = document.getElementById('invDeductBalance').checked;
 
-          if (!name || isNaN(applied) || isNaN(current)) return;
+          if (!name || isNaN(appliedCents) || appliedCents <= 0 || isNaN(currentCents) || currentCents < 0 || !isValidISODate(date)) {
+            showToast('Verifique os valores informados (use vírgula ou ponto para decimais).', 'error');
+            return;
+          }
 
           var isMarket = isMarketAssetClass(assetClass);
           var ticker = isMarket ? normalizeTicker(document.getElementById('invTicker').value) : '';
-          var qty = isMarket ? parseFloat(document.getElementById('invQty').value) : 0;
+          var qty = isMarket ? parseDecimalNumber(document.getElementById('invQty').value) : 0;
 
           if (isMarket && (!ticker || isNaN(qty) || qty <= 0)) {
             showToast('Para Ações, FIIs ou Cripto, informe o Ticker e a Quantidade de cotas.', 'error');
             return;
           }
 
+          var newId = genId('inv');
           var newInv = {
-            id: genId('inv'),
+            id: newId,
             name: name,
             assetClass: assetClass,
-            applied: applied,
-            current: current,
-            date: date
+            applied: appliedCents,
+            current: currentCents,
+            date: date,
+            updatedAt: Date.now()
           };
 
           if (isMarket) {
@@ -2353,10 +3201,13 @@
               id: genId('tx'),
               type: 'expense',
               description: 'Investimento: ' + (ticker ? ticker + ' - ' : '') + name,
-              amount: applied,
+              amount: appliedCents,
               categoryId: 'cat_invest',
               date: date,
-              note: 'Descontado automaticamente ao investir'
+              note: 'Descontado automaticamente ao investir',
+              transfer: true,
+              investmentId: newId,
+              updatedAt: Date.now()
             });
           }
 
@@ -2366,8 +3217,9 @@
           document.getElementById('invAvgPrice').value = '';
           document.getElementById('invApplied').value = '';
           document.getElementById('invCurrent').value = '';
-          delete document.getElementById('invCurrent').dataset.manualEdited;
+          isInvCurrentManual = false;
 
+          recordPortfolioSnapshot();
           saveState();
           renderAll();
           showToast('Investimento cadastrado!');
@@ -2412,7 +3264,7 @@
             closeAllModals();
             showToast(mode === 'login' ? 'Login realizado!' : 'Conta criada com sucesso!');
           }).catch(function (err) {
-            showToast('Erro de autenticação: ' + (err.message || 'verifique os dados'), 'error');
+            showToast(mapFirebaseError(err), 'error');
           });
         });
       }
@@ -2430,7 +3282,6 @@
         updateCloudStatusUI();
         scheduleQuoteAutoRefresh();
 
-        // Atualiza cotações ao abrir se já houver ativos e tiver passado mais de 15 min
         var hasTracked = state.investments.some(function (i) { return i.ticker && Number(i.quantity) > 0; });
         var lastSync = state.quoteSettings && state.quoteSettings.lastSyncAt;
         if (hasTracked && (!lastSync || (Date.now() - lastSync) > 15 * 60 * 1000)) {
