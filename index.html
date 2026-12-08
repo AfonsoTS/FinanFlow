@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://brapi.dev https://economia.awesomeapi.com.br https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
+  <!-- Nota CSP: 'unsafe-inline' em script-src/style-src é necessário enquanto o Tailwind CSS for carregado via CDN em arquivo único. Em produção compilada via CLI/PostCSS, remova 'unsafe-inline'. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; frame-src https://*.firebaseapp.com https://accounts.google.com; worker-src 'self' blob:; connect-src 'self' https://brapi.dev https://economia.awesomeapi.com.br https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com;" />
   <title>FinanFlow — Controle Financeiro Pessoal</title>
 
   <!-- Fonte Inter -->
@@ -26,7 +27,10 @@
     };
   </script>
 
-  <!-- Chart.js e Firebase Compat SDK (crossorigin="anonymous" preparado para SRI; gere e adicione integrity="sha384-..." validado se hospedar em produção) -->
+  <!-- Chart.js e Firebase Compat SDK
+       Para adicionar SRI (Subresource Integrity) em produção, gere o hash real de cada URL com:
+       curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A
+       e adicione integrity="sha384-HASH_GERADO" ao lado de crossorigin="anonymous". -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous" defer></script>
@@ -587,6 +591,9 @@
           <div class="sm:col-span-2">
             <label for="txCategory" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
             <select id="txCategory" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            <p id="txTransferHint" class="hidden mt-1.5 text-xs text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 rounded-lg px-2.5 py-1.5">
+              Lançamentos nesta categoria são tratados como transferência e não entram em Total de Entradas/Saídas.
+            </p>
           </div>
           <div class="sm:col-span-2">
             <label for="txNote" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Observação (opcional)</label>
@@ -618,6 +625,7 @@
   allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
 }</pre>
         <p class="pt-1">4. Em Configurações do Projeto &gt; Seus apps (Web), copie o JSON de configuração e cole abaixo:</p>
+        <p class="pt-1 text-amber-600 dark:text-amber-400 font-medium">Use a versão nova em todos os dispositivos.</p>
       </div>
       <form id="cloudConfigForm" class="space-y-3">
         <div>
@@ -689,7 +697,7 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="genericModalTitle" class="text-lg font-bold">Ação</h3>
-        <button type="button" data-action="close-modals" aria-label="Fechar modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+        <button type="button" id="genericModalCloseBtn" data-action="close-modals" aria-label="Fechar modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
       <div id="genericModalBody" class="text-sm text-slate-600 dark:text-slate-400"></div>
       <div id="genericModalActions" class="flex flex-wrap justify-end gap-2 pt-2"></div>
@@ -705,7 +713,6 @@
       </button>
     </div>
   </div>
-
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     /**
@@ -721,16 +728,23 @@
      *     }
      *   }
      *
+     * AVISO SOBRE MESCLAGEM (MERGE) NA NUVEM:
+     *   A mesclagem une registros por id (prevalecendo o updatedAt mais recente) e não
+     *   propaga exclusões (sem tombstones). Itens excluídos em um dispositivo podem
+     *   reaparecer ao escolher "Mesclar" com outro dispositivo que ainda os contenha.
+     *
      * AVISO SOBRE COTAÇÕES (brapi.dev):
      *   Sem token, a brapi.dev libera apenas alguns ativos de teste (PETR4, MGLU3, VALE3, ITUB4)
      *   e pode retornar HTTP 401/403/429. Crie um token gratuito em https://brapi.dev/dashboard
      *   e informe em "Token B3" na aba Investimentos. No plano gratuito, o app consulta 1 ativo
-     *   por requisição automaticamente como fallback quando o lote não é permitido.
+     *   por requisição automaticamente como fallback quando o lote retorna HTTP 400.
      */
     (function () {
       'use strict';
 
-      var STORAGE_KEY = 'finanflow_data_v2';
+      var STORAGE_KEY = 'finanflow_data_v3';
+      var LEGACY_STORAGE_KEY = 'finanflow_data_v2';
+      var BACKUP_PRE_V3_KEY = 'finanflow_backup_pre_v3';
       var FIREBASE_CFG_KEY = 'finanflow_firebase_cfg_v1';
       var BRAPI_TOKEN_KEY = 'finanflow_brapi_token_v1';
       var MAX_SNAPSHOTS = 730; // ~2 anos de histórico diário
@@ -763,8 +777,9 @@
 
       var activeTab = 'dashboard';
       var charts = { expense: null, monthly: null, allocation: null, evolution: null };
-      var cloud = { configured: false, auth: null, db: null, user: null, unsub: null, lastSyncedSig: '' };
+      var cloud = { configured: false, auth: null, db: null, user: null, unsub: null, lastSyncedSig: '', ready: false };
       var pendingCloudConflict = null;
+      var isGenericModalLocked = false;
       var pendingImportData = null;
       var lastUndoAction = null;
       var lastFocusedEl = null;
@@ -772,6 +787,7 @@
       var toastTimer = null;
       var quotePollTimer = null;
       var isFetchingQuotes = false;
+      var initialDiscardedCount = 0;
 
       // =========================================================================
       // UTILITÁRIOS MONETÁRIOS (CENTAVOS INTEIROS) E FORMATAÇÃO
@@ -791,11 +807,47 @@
         return num.toFixed(2).replace('.', ',');
       }
 
-      function parseDecimalNumber(raw) {
+      function parseMoney(raw) {
         if (typeof raw === 'number') return isFinite(raw) ? raw : NaN;
         var s = String(raw == null ? '' : raw).trim();
         if (!s) return NaN;
         s = s.replace(/R\$/gi, '').replace(/\s+/g, '');
+        if (!/^-?[\d.,]+$/.test(s)) return NaN;
+
+        var hasComma = s.indexOf(',') !== -1;
+        var hasDot = s.indexOf('.') !== -1;
+
+        if (hasComma && hasDot) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          var partsC = s.split(',');
+          if (partsC.length > 2) return NaN;
+          s = partsC[0] + '.' + partsC[1];
+        } else if (hasDot) {
+          var partsD = s.split('.');
+          if (partsD.length > 2) {
+            // Múltiplos pontos: separadores de milhar (ex.: 12.345.678)
+            s = partsD.join('');
+          } else if (partsD[1].length === 3) {
+            // Ponto único com exatamente 3 dígitos após ele: separador de milhar (ex.: 1.500)
+            s = partsD.join('');
+          }
+          // Caso contrário (1 ou 2 dígitos após o ponto, ex.: 150.5 ou 150.50): decimal
+        }
+
+        var num = Number(s);
+        return isFinite(num) ? num : NaN;
+      }
+
+      function parseQuantity(raw) {
+        if (typeof raw === 'number') return isFinite(raw) ? raw : NaN;
+        var s = String(raw == null ? '' : raw).trim();
+        if (!s) return NaN;
+        s = s.replace(/\s+/g, '');
         if (!/^-?[\d.,]+$/.test(s)) return NaN;
 
         var hasComma = s.indexOf(',') !== -1;
@@ -823,7 +875,7 @@
       }
 
       function parseBRLInputToCents(raw) {
-        var num = parseDecimalNumber(raw);
+        var num = parseMoney(raw);
         if (isNaN(num)) return NaN;
         return Math.round(num * 100);
       }
@@ -880,7 +932,9 @@
           .replace(/'/g, '&#39;');
       }
 
-      function showToast(message, type, undoPayload) {
+      function showToast(message, type, undoPayload, isNonEssential) {
+        if (isNonEssential && lastUndoAction) return;
+
         var toast = document.getElementById('toast');
         var content = document.getElementById('toastContent');
         var msgEl = document.getElementById('toastMessage');
@@ -951,18 +1005,32 @@
         }, 20);
       }
 
-      function closeAllModals() {
-        var hadOpen = Boolean(getOpenModal());
+      function closeAllModals(force) {
+        var openModal = getOpenModal();
+        if (!force && isGenericModalLocked && openModal && openModal.id === 'genericModal') {
+          return;
+        }
+        var hadOpen = Boolean(openModal);
         document.querySelectorAll('.modal-backdrop').forEach(function (m) {
           m.classList.remove('is-open');
         });
+        if (force) {
+          isGenericModalLocked = false;
+          var closeBtn = document.getElementById('genericModalCloseBtn');
+          if (closeBtn) closeBtn.classList.remove('hidden');
+        }
         if (hadOpen && lastFocusedEl && document.body.contains(lastFocusedEl)) {
           try { lastFocusedEl.focus(); } catch (e) {}
         }
         lastFocusedEl = null;
       }
 
-      function openGenericModal(title, bodyHtml, actionsHtml) {
+      function openGenericModal(title, bodyHtml, actionsHtml, options) {
+        isGenericModalLocked = Boolean(options && options.locked);
+        var closeBtn = document.getElementById('genericModalCloseBtn');
+        if (closeBtn) {
+          closeBtn.classList.toggle('hidden', isGenericModalLocked);
+        }
         document.getElementById('genericModalTitle').textContent = title;
         document.getElementById('genericModalBody').innerHTML = bodyHtml;
         document.getElementById('genericModalActions').innerHTML = actionsHtml;
@@ -1329,12 +1397,11 @@
       function fetchB3BatchOrIndividual(b3List, priceMap, errorsOut) {
         if (!b3List.length) return Promise.resolve();
 
-        // Tenta em lote quando houver mais de 1 ticker; se o plano gratuito recusar (400/401/403), faz fallback 1 a 1
+        // Tenta em lote quando houver mais de 1 ticker; fallback 1 a 1 apenas em HTTP 400
         return fetch(buildBrapiUrl(b3List.join(',')))
           .then(function (r) {
             if (!r.ok) {
-              var err = createHttpError(r.status, 'brapi');
-              throw err;
+              throw createHttpError(r.status, 'brapi');
             }
             return r.json();
           })
@@ -1351,11 +1418,12 @@
             }
           })
           .catch(function (batchErr) {
-            if (b3List.length === 1 || batchErr.status === 429) {
+            // Em 401/403/429 (ou erro de rede / ticker único), não faz fallback 1 a 1
+            if (b3List.length === 1 || batchErr.status !== 400) {
               errorsOut.push(batchErr);
               return;
             }
-            // Fallback individual para contornar limitação de 1 ticker/req do plano gratuito
+            // Fallback individual apenas para HTTP 400 (limitação de lote no plano gratuito)
             return Promise.all(b3List.map(function (ticker) {
               return fetch(buildBrapiUrl(ticker))
                 .then(function (r) {
@@ -1461,10 +1529,13 @@
                 inv.quoteStatus = 'ok';
                 updatedCount++;
               } else {
+                // Mantém lastUnitPrice e current anteriores; marca apenas falha na última atualização
                 inv.quoteStatus = 'error';
                 missingCount++;
               }
             });
+
+            isFetchingQuotes = false;
 
             if (updatedCount > 0) {
               state.quoteSettings.lastSyncAt = nowTs;
@@ -1475,8 +1546,8 @@
               updateQuoteStatusUI('ok');
               if (isManual) {
                 var msg = 'Cotações atualizadas (' + updatedCount + ' ativo' + (updatedCount > 1 ? 's' : '') + ').';
-                if (missingCount > 0) msg += ' ' + missingCount + ' sem cotação (verifique Token B3).';
-                showToast(msg, missingCount > 0 ? 'error' : 'info');
+                if (missingCount > 0) msg += ' ' + missingCount + ' com falha (verifique Token B3).';
+                showToast(msg, missingCount > 0 ? 'error' : 'info', null, false);
               }
             } else {
               saveState(true);
@@ -1484,7 +1555,7 @@
               updateQuoteStatusUI('error');
               if (isManual) {
                 var specific = fetchErrors.find(function (e) { return e && e.userMessage; });
-                showToast(specific ? specific.userMessage : 'Não foi possível consultar a bolsa agora. Configure seu Token B3.', 'error');
+                showToast(specific ? specific.userMessage : 'Não foi possível consultar a bolsa agora. Configure seu Token B3.', 'error', null, false);
               }
             }
           })
@@ -1541,8 +1612,8 @@
         var cls = document.getElementById('invClass').value;
         if (!isMarketAssetClass(cls)) return;
 
-        var qty = parseDecimalNumber(document.getElementById('invQty').value);
-        var avg = parseDecimalNumber(document.getElementById('invAvgPrice').value);
+        var qty = parseQuantity(document.getElementById('invQty').value);
+        var avg = parseMoney(document.getElementById('invAvgPrice').value);
         if (qty > 0 && avg > 0) {
           var totalCents = Math.round(qty * avg * 100);
           var formatted = centsToInputStr(totalCents);
@@ -1573,14 +1644,30 @@
       // =========================================================================
       function loadState() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            var parsed = JSON.parse(raw);
+          var rawV3 = localStorage.getItem(STORAGE_KEY);
+          var rawToLoad = rawV3;
+          var migratedFromV2 = false;
+
+          if (!rawV3) {
+            var rawV2 = localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (rawV2) {
+              if (!localStorage.getItem(BACKUP_PRE_V3_KEY)) {
+                try { localStorage.setItem(BACKUP_PRE_V3_KEY, rawV2); } catch (bErr) {}
+              }
+              rawToLoad = rawV2;
+              migratedFromV2 = true;
+            }
+          }
+
+          if (rawToLoad) {
+            var parsed = JSON.parse(rawToLoad);
             var norm = normalizeDataPayload(parsed);
             state.transactions = norm.transactions;
             state.categories = norm.categories;
             state.investments = norm.investments;
             state.snapshots = norm.snapshots;
+            initialDiscardedCount = norm.discarded || 0;
+
             if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
             if (parsed.quoteSettings && typeof parsed.quoteSettings === 'object') {
               state.quoteSettings.intervalMinutes = Number(parsed.quoteSettings.intervalMinutes) >= 0
@@ -1588,7 +1675,7 @@
                 : 30;
               state.quoteSettings.lastSyncAt = parsed.quoteSettings.lastSyncAt || null;
             }
-            if (parsed.moneyUnit !== 'cents' || Number(parsed.schemaVersion) < 3) {
+            if (migratedFromV2 || parsed.moneyUnit !== 'cents' || Number(parsed.schemaVersion) < 3) {
               recordPortfolioSnapshot();
               saveState(true);
             }
@@ -1608,7 +1695,7 @@
         } catch (err) {
           console.error('Erro ao salvar localmente:', err);
         }
-        if (!skipCloud && cloud.user && cloud.db) {
+        if (!skipCloud && cloud.user && cloud.db && cloud.ready) {
           try {
             cloud.lastSyncedSig = getSyncSignature(state);
             cloud.db.collection('users').doc(cloud.user.uid).set({
@@ -1684,7 +1771,7 @@
           cloud.unsub = null;
         }
         cloud.unsub = docRef.onSnapshot(function (snap) {
-          if (!snap.exists) return;
+          if (!snap.exists || !cloud.ready) return;
           var remoteNorm = normalizeDataPayload(snap.data() || {});
           var remoteSig = getSyncSignature(remoteNorm);
           var localSig = getSyncSignature(state);
@@ -1707,16 +1794,18 @@
       }
 
       function openCloudConflictModal(docRef, remoteNorm) {
+        cloud.ready = false;
         pendingCloudConflict = { docRef: docRef, remoteNorm: remoteNorm };
         openGenericModal(
           'Dados encontrados neste dispositivo e na nuvem',
           '<div class="space-y-3">' +
             '<p>Foram encontrados registros diferentes localmente (' + state.transactions.length + ' lanç., ' + state.investments.length + ' invest.) e na sua conta da nuvem (' + remoteNorm.transactions.length + ' lanç., ' + remoteNorm.investments.length + ' invest.).</p>' +
-            '<p class="text-xs text-slate-500 dark:text-slate-400">Escolha como deseja prosseguir para evitar perda de dados:</p>' +
+            '<p class="text-xs text-slate-500 dark:text-slate-400">Escolha uma opção abaixo para continuar e evitar perda de dados:</p>' +
           '</div>',
           '<button type="button" data-action="resolve-cloud-conflict" data-choice="local" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">Usar dados locais</button>' +
           '<button type="button" data-action="resolve-cloud-conflict" data-choice="cloud" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer">Usar nuvem</button>' +
-          '<button type="button" data-action="resolve-cloud-conflict" data-choice="merge" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Mesclar (Recomendado)</button>'
+          '<button type="button" data-action="resolve-cloud-conflict" data-choice="merge" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">Mesclar (Recomendado)</button>',
+          { locked: true }
         );
       }
 
@@ -1725,12 +1814,14 @@
           var raw = localStorage.getItem(FIREBASE_CFG_KEY);
           if (!raw || typeof window.firebase === 'undefined') {
             cloud.configured = false;
+            cloud.ready = false;
             updateCloudStatusUI();
             return;
           }
           var cfg = JSON.parse(raw);
           if (!cfg || !cfg.apiKey || !cfg.projectId) {
             cloud.configured = false;
+            cloud.ready = false;
             updateCloudStatusUI();
             return;
           }
@@ -1748,6 +1839,11 @@
               try { cloud.unsub(); } catch (e) {}
               cloud.unsub = null;
             }
+            cloud.ready = false;
+            pendingCloudConflict = null;
+            if (!user && isGenericModalLocked) {
+              closeAllModals(true);
+            }
             cloud.user = user || null;
             updateCloudStatusUI();
 
@@ -1755,6 +1851,7 @@
               var docRef = cloud.db.collection('users').doc(user.uid);
               docRef.get().then(function (snap) {
                 if (!snap.exists) {
+                  cloud.ready = true;
                   saveState(false);
                   attachFirestoreListener(docRef);
                   return;
@@ -1772,10 +1869,12 @@
                   state.investments = remoteNorm.investments;
                   state.snapshots = remoteNorm.snapshots;
                   cloud.lastSyncedSig = getSyncSignature(state);
+                  cloud.ready = true;
                   saveState(true);
                   renderAll();
                   attachFirestoreListener(docRef);
                 } else {
+                  cloud.ready = true;
                   if (localHas && !remoteHas) saveState(false);
                   cloud.lastSyncedSig = getSyncSignature(state);
                   attachFirestoreListener(docRef);
@@ -1789,6 +1888,7 @@
         } catch (err) {
           console.error('Erro ao inicializar Firebase:', err);
           cloud.configured = false;
+          cloud.ready = false;
           updateCloudStatusUI();
         }
       }
@@ -1877,6 +1977,14 @@
         return { id: 'other', name: 'Outros', color: '#64748b', type: 'expense' };
       }
 
+      function updateTxTransferHint() {
+        var catVal = document.getElementById('txCategory').value;
+        var hintEl = document.getElementById('txTransferHint');
+        if (!hintEl) return;
+        var isTransferCat = catVal === 'cat_invest' || catVal === 'cat_resgate';
+        hintEl.classList.toggle('hidden', !isTransferCat);
+      }
+
       function setTxType(type) {
         document.getElementById('txType').value = type;
         var btnExp = document.getElementById('btnTypeExpense');
@@ -1921,6 +2029,7 @@
           document.getElementById('txDate').value = getTodayISO();
           document.getElementById('txNote').value = '';
         }
+        updateTxTransferHint();
         openModalElement(document.getElementById('txModal'));
       }
 
@@ -1941,6 +2050,7 @@
         if (prevTxCat && matching.some(function (c) { return c.id === prevTxCat; })) {
           txCat.value = prevTxCat;
         }
+        updateTxTransferHint();
 
         filterCat.innerHTML = '<option value="all">Todas as categorias</option>' +
           state.categories.map(function (c) {
@@ -2249,15 +2359,18 @@
 
             var unitQuoteHtml = '<span class="text-xs text-slate-400">Manual</span>';
             if (hasTicker) {
-              if (inv.quoteStatus === 'error' || !inv.lastUnitPrice) {
+              if (!inv.lastUnitPrice) {
                 unitQuoteHtml = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Sem cotação</span>';
               } else {
-                unitQuoteHtml = '<div class="font-semibold">' + formatUnitPriceBRL(inv.lastUnitPrice) + '</div>' +
-                  (isStale
-                    ? '<div class="text-[11px] font-semibold text-amber-500">Desatualizada</div>'
-                    : (dayPct !== null
-                      ? '<div class="text-[11px] font-medium ' + (dayPct >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">Hoje: ' + (dayPct >= 0 ? '+' : '') + dayPct.toFixed(2).replace('.', ',') + '%</div>'
-                      : ''));
+                var statusSubHtml = '';
+                if (inv.quoteStatus === 'error') {
+                  statusSubHtml = '<div class="mt-0.5"><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">Falha na última atualização</span></div>';
+                } else if (isStale) {
+                  statusSubHtml = '<div class="text-[11px] font-semibold text-amber-500">Desatualizada</div>';
+                } else if (dayPct !== null) {
+                  statusSubHtml = '<div class="text-[11px] font-medium ' + (dayPct >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">Hoje: ' + (dayPct >= 0 ? '+' : '') + dayPct.toFixed(2).replace('.', ',') + '%</div>';
+                }
+                unitQuoteHtml = '<div class="font-semibold">' + formatUnitPriceBRL(inv.lastUnitPrice) + '</div>' + statusSubHtml;
               }
             }
 
@@ -2408,7 +2521,7 @@
 
       function renderAll() {
         populateCategorySelects();
-        updateQuoteStatusUI('idle');
+        updateQuoteStatusUI(isFetchingQuotes ? 'loading' : 'idle');
         if (activeTab === 'dashboard') renderDashboard();
         if (activeTab === 'transactions') renderTransactions();
         if (activeTab === 'categories') renderCategories();
@@ -2444,10 +2557,11 @@
         var inv = state.investments.find(function (i) { return i.id === id; });
         if (!inv) return;
         var hasTicker = inv.ticker && Number(inv.quantity) > 0;
+        var unitPriceAttr = (hasTicker && inv.lastUnitPrice > 0) ? ' data-unit-price="' + escapeHtml(String(inv.lastUnitPrice)) + '"' : '';
         var qtyInfo = hasTicker
           ? '<p class="text-xs">Posição atual: <strong>' + formatQty(inv.quantity) + ' cotas</strong> (' + formatBRL(inv.current) + ')</p>' +
             '<div><label for="modalResgateQty" class="block text-xs font-medium mb-1">Quantidade de Cotas Vendidas</label>' +
-            '<input type="text" inputmode="decimal" id="modalResgateQty" value="' + escapeHtml(String(inv.quantity).replace('.', ',')) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
+            '<input type="text" inputmode="decimal" id="modalResgateQty"' + unitPriceAttr + ' value="' + escapeHtml(String(inv.quantity).replace('.', ',')) + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
           : '<p class="text-xs">Saldo atual do ativo: <strong>' + formatBRL(inv.current) + '</strong></p>' +
             '<p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/70 p-2.5 rounded-xl">Em resgates parciais, o valor aplicado é reduzido na mesma proporção do valor resgatado sobre o saldo atual.</p>';
 
@@ -2462,6 +2576,17 @@
           '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
           '<button type="button" data-action="confirm-resgate" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">Confirmar Resgate</button>'
         );
+
+        var qtyEl = document.getElementById('modalResgateQty');
+        if (qtyEl && inv.lastUnitPrice > 0) {
+          qtyEl.addEventListener('input', function () {
+            var q = parseQuantity(qtyEl.value);
+            if (!isNaN(q) && q >= 0) {
+              var suggestedCents = Math.round(q * inv.lastUnitPrice * 100);
+              document.getElementById('modalResgateVal').value = centsToInputStr(suggestedCents);
+            }
+          });
+        }
       }
 
       function openUpdateInvModal(id) {
@@ -2615,14 +2740,30 @@
       // DELEGAÇÃO GLOBAL DE CLIQUES, TECLADO E FORMULÁRIOS
       // =========================================================================
       function bindEvents() {
-        // Fechar modal com Esc e Focus Trap com Tab
+        // Fechar modal com Esc, Enter nos modais genéricos e Focus Trap com Tab
         document.addEventListener('keydown', function (e) {
           var openModal = getOpenModal();
           if (!openModal) return;
 
           if (e.key === 'Escape') {
+            if (isGenericModalLocked && openModal.id === 'genericModal') {
+              e.preventDefault();
+              return;
+            }
             e.preventDefault();
             closeAllModals();
+            return;
+          }
+
+          if (e.key === 'Enter' && openModal.id === 'genericModal') {
+            if (isGenericModalLocked) return;
+            var activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (activeTag === 'TEXTAREA' || activeTag === 'BUTTON') return;
+            var actionBtns = openModal.querySelectorAll('#genericModalActions button:not([disabled])');
+            if (actionBtns.length) {
+              e.preventDefault();
+              actionBtns[actionBtns.length - 1].click();
+            }
             return;
           }
 
@@ -2649,6 +2790,7 @@
         document.querySelectorAll('.modal-backdrop').forEach(function (modal) {
           modal.addEventListener('click', function (e) {
             if (e.target === modal) {
+              if (isGenericModalLocked && modal.id === 'genericModal') return;
               closeAllModals();
             }
           });
@@ -2704,7 +2846,7 @@
                 if (!document.getElementById('invName').value.trim()) {
                   document.getElementById('invName').value = q.name;
                 }
-                var qty = parseDecimalNumber(document.getElementById('invQty').value);
+                var qty = parseQuantity(document.getElementById('invQty').value);
                 if (!document.getElementById('invAvgPrice').value.trim()) {
                   document.getElementById('invAvgPrice').value = q.price.toFixed(2).replace('.', ',');
                 }
@@ -2780,7 +2922,7 @@
 
             var qtyInputA = document.getElementById('modalAporteQty');
             if (qtyInputA && invA.ticker) {
-              var addQty = parseDecimalNumber(qtyInputA.value);
+              var addQty = parseQuantity(qtyInputA.value);
               if (isNaN(addQty) || addQty <= 0) {
                 showToast('Informe a quantidade de cotas compradas.', 'error');
                 return;
@@ -2827,12 +2969,20 @@
               showToast('Informe um valor válido para o resgate.', 'error');
               return;
             }
+            if (valCentsR > invR.current + 1) {
+              showToast('O valor do resgate não pode exceder o saldo atual do ativo (' + formatBRL(invR.current) + ').', 'error');
+              return;
+            }
 
             var qtyInputR = document.getElementById('modalResgateQty');
             if (qtyInputR && invR.ticker && Number(invR.quantity) > 0) {
-              var sellQty = parseDecimalNumber(qtyInputR.value);
+              var sellQty = parseQuantity(qtyInputR.value);
               if (isNaN(sellQty) || sellQty <= 0) {
                 showToast('Informe a quantidade de cotas vendidas.', 'error');
+                return;
+              }
+              if (sellQty > invR.quantity + 0.000001) {
+                showToast('A quantidade vendida não pode exceder a posição atual (' + formatQty(invR.quantity) + ' cotas).', 'error');
                 return;
               }
               var ratioQ = Math.min(1, sellQty / invR.quantity);
@@ -2894,7 +3044,7 @@
             var upQty = document.getElementById('modalUpdateQty');
             if (upTicker) invU.ticker = normalizeTicker(upTicker.value);
             if (upQty) {
-              var qVal = parseDecimalNumber(upQty.value);
+              var qVal = parseQuantity(upQty.value);
               if (qVal > 0) invU.quantity = qVal;
             }
             invU.updatedAt = Date.now();
@@ -2936,6 +3086,7 @@
             var docRef = pendingCloudConflict.docRef;
             var remoteNorm = pendingCloudConflict.remoteNorm;
             pendingCloudConflict = null;
+            cloud.ready = true;
 
             if (choice === 'cloud') {
               state.transactions = remoteNorm.transactions;
@@ -2957,7 +3108,7 @@
               showToast('Dados locais enviados para a nuvem.');
             }
 
-            closeAllModals();
+            closeAllModals(true);
             renderAll();
             attachFirestoreListener(docRef);
           } else if (action === 'confirm-import-backup') {
@@ -2987,38 +3138,80 @@
             if (cloud.auth) { try { cloud.auth.signOut(); } catch (err) {} }
             cloud.configured = false;
             cloud.user = null;
+            cloud.ready = false;
+            pendingCloudConflict = null;
             updateCloudStatusUI();
-            closeAllModals();
+            closeAllModals(true);
             showToast('Nuvem desconectada.');
           } else if (action === 'logout-cloud') {
+            pendingCloudConflict = null;
+            cloud.ready = false;
+            if (cloud.unsub) { try { cloud.unsub(); } catch (err) {} cloud.unsub = null; }
             if (cloud.auth) {
               cloud.auth.signOut().then(function () {
-                closeAllModals();
+                closeAllModals(true);
                 showToast('Você saiu da conta.');
               });
+            } else {
+              closeAllModals(true);
             }
           } else if (action === 'export-backup') {
             exportBackup();
           } else if (action === 'trigger-import') {
             document.getElementById('importFileInput').click();
           } else if (action === 'load-demo') {
+            var cloudDemoWarn = (cloud.user && cloud.ready)
+              ? '<p class="mt-2 text-xs text-amber-600 dark:text-amber-400"><strong>Atenção:</strong> você está conectado à nuvem — os dados salvos na nuvem também serão sobrescritos pelos dados de exemplo.</p>'
+              : '';
+            openGenericModal(
+              'Carregar dados de exemplo?',
+              '<p>Isso substituirá todos os lançamentos, investimentos e histórico atuais pelos dados de demonstração.</p>' + cloudDemoWarn,
+              '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+              '<button type="button" data-action="execute-load-demo" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Carregar Exemplo</button>'
+            );
+          } else if (action === 'execute-load-demo') {
+            closeAllModals();
             loadDemoData();
           } else if (action === 'confirm-clear') {
-            openGenericModal(
-              'Limpar todos os dados?',
-              '<p>Isso apagará todos os lançamentos, investimentos, histórico e categorias personalizadas salvos neste dispositivo.</p>',
-              '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
-              '<button type="button" data-action="execute-clear" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sim, limpar tudo</button>'
-            );
-          } else if (action === 'execute-clear') {
+            if (cloud.user) {
+              openGenericModal(
+                'Limpar todos os dados?',
+                '<div class="space-y-2">' +
+                  '<p>Você está conectado à nuvem (<strong>' + escapeHtml(cloud.user.email) + '</strong>). Se escolher limpar na nuvem, os dados sincronizados também serão apagados.</p>' +
+                  '<p class="text-xs text-slate-500 dark:text-slate-400">Se limpar apenas neste dispositivo, a sincronização será pausada para que os dados da nuvem não sejam restaurados automaticamente.</p>' +
+                '</div>',
+                '<button type="button" data-action="close-modals" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+                '<button type="button" data-action="execute-clear-local" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer">Limpar só neste dispositivo</button>' +
+                '<button type="button" data-action="execute-clear-all" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Limpar aqui e na nuvem</button>'
+              );
+            } else {
+              openGenericModal(
+                'Limpar todos os dados?',
+                '<p>Isso apagará todos os lançamentos, investimentos, histórico e categorias personalizadas salvos neste dispositivo.</p>',
+                '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
+                '<button type="button" data-action="execute-clear" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Sim, limpar tudo</button>'
+              );
+            }
+          } else if (action === 'execute-clear' || action === 'execute-clear-all') {
             state.transactions = [];
             state.investments = [];
             state.snapshots = [];
             state.categories = DEFAULT_CATEGORIES.map(function (c) { return Object.assign({}, c); });
-            saveState();
+            saveState(false);
             closeAllModals();
             renderAll();
-            showToast('Todos os dados foram limpos.');
+            showToast(action === 'execute-clear-all' ? 'Todos os dados foram limpos aqui e na nuvem.' : 'Todos os dados foram limpos.');
+          } else if (action === 'execute-clear-local') {
+            if (cloud.unsub) { try { cloud.unsub(); } catch (err) {} cloud.unsub = null; }
+            cloud.ready = false;
+            state.transactions = [];
+            state.investments = [];
+            state.snapshots = [];
+            state.categories = DEFAULT_CATEGORIES.map(function (c) { return Object.assign({}, c); });
+            saveState(true);
+            closeAllModals();
+            renderAll();
+            showToast('Dados limpos apenas neste dispositivo (sincronização pausada).');
           } else if (action === 'close-modals') {
             closeAllModals();
           }
@@ -3046,6 +3239,9 @@
               : 'Atualização automática desativada (modo manual).'
           );
         });
+
+        // Aviso de categoria de transferência no modal de lançamento
+        document.getElementById('txCategory').addEventListener('change', updateTxTransferHint);
 
         // Filtros
         document.getElementById('dashboardPeriodFilter').addEventListener('change', renderDashboard);
@@ -3171,7 +3367,7 @@
 
           var isMarket = isMarketAssetClass(assetClass);
           var ticker = isMarket ? normalizeTicker(document.getElementById('invTicker').value) : '';
-          var qty = isMarket ? parseDecimalNumber(document.getElementById('invQty').value) : 0;
+          var qty = isMarket ? parseQuantity(document.getElementById('invQty').value) : 0;
 
           if (isMarket && (!ticker || isNaN(qty) || qty <= 0)) {
             showToast('Para Ações, FIIs ou Cripto, informe o Ticker e a Quantidade de cotas.', 'error');
@@ -3281,6 +3477,10 @@
         initFirebaseFromStorage();
         updateCloudStatusUI();
         scheduleQuoteAutoRefresh();
+
+        if (initialDiscardedCount > 0) {
+          showToast(initialDiscardedCount + ' registro(s) inválido(s) foram ignorados ao carregar os dados.', 'error');
+        }
 
         var hasTracked = state.investments.some(function (i) { return i.ticker && Number(i.quantity) > 0; });
         var lastSync = state.quoteSettings && state.quoteSettings.lastSyncAt;
