@@ -34,14 +34,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
 
   <style>
-    /* Classes exclusivas para modais (não sobrescreve utilitários responsivos do Tailwind) */
     .modal-backdrop {
       display: none;
     }
     .modal-backdrop.is-open {
       display: flex;
     }
-    /* Barra de rolagem discreta */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -62,9 +60,8 @@
     <!-- Overlay escuro para gaveta lateral no mobile -->
     <div id="mobileSidebarOverlay" data-action="close-mobile-sidebar" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 md:hidden"></div>
 
-    <!-- ==================== SIDEBAR (FIXA NO DESKTOP / GAVETA NO MOBILE) ==================== -->
+    <!-- ==================== SIDEBAR ==================== -->
     <aside id="appSidebar" class="fixed inset-y-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
-      <!-- Logo & Tema -->
       <div class="flex items-center justify-between px-5 h-16 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
@@ -85,7 +82,6 @@
         </div>
       </div>
 
-      <!-- Navegação Lateral -->
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
         <button type="button" data-action="switch-tab" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -105,7 +101,6 @@
         </button>
       </nav>
 
-      <!-- Rodapé da Sidebar (Status, Backup e Utilidades) -->
       <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
         <div id="saveStatusDesktop" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -154,7 +149,7 @@
         </div>
       </header>
 
-      <!-- ==================== CONTEÚDO PRINCIPAL (WIDESCREEN) ==================== -->
+      <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
       <main class="flex-1 w-full p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 space-y-6">
 
         <!-- Barra Superior de Conta e Sincronização -->
@@ -194,7 +189,7 @@
             </div>
           </div>
 
-          <!-- 5 Cards de Indicadores (Widescreen) -->
+          <!-- 5 Cards de Indicadores -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
               <div class="flex items-center justify-between">
@@ -244,9 +239,8 @@
             </div>
           </div>
 
-          <!-- Gráficos e Últimos Lançamentos (3 colunas em telas grandes) -->
+          <!-- Gráficos e Últimos Lançamentos -->
           <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            <!-- Gráfico de Rosca: Saídas por Categoria -->
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
               <h2 class="text-base font-semibold mb-4">Saídas por Categoria</h2>
               <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
@@ -255,7 +249,6 @@
               </div>
             </div>
 
-            <!-- Gráfico de Barras: Entradas vs Saídas -->
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
               <h2 class="text-base font-semibold mb-4">Entradas vs. Saídas por Mês</h2>
               <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
@@ -264,7 +257,6 @@
               </div>
             </div>
 
-            <!-- Últimos Lançamentos -->
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
               <div class="flex items-center justify-between mb-4">
                 <h2 class="text-base font-semibold">Últimos Lançamentos</h2>
@@ -287,22 +279,6 @@
             </button>
           </div>
 
-          <!-- Painel de Lançamentos Fixos / Recorrentes -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold">↻</span>
-                <div>
-                  <h2 class="text-sm font-semibold">Fixos e Recorrentes (Mensais)</h2>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">Entram automaticamente todo mês no dia configurado.</p>
-                </div>
-              </div>
-              <div id="recurringSummary" class="flex flex-wrap items-center gap-2 text-xs font-medium"></div>
-            </div>
-            <div id="recurringList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-          </div>
-
-          <!-- Filtros de Busca -->
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input type="text" id="filterSearch" placeholder="Buscar descrição ou observação..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <select id="filterType" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -315,7 +291,6 @@
             </select>
           </div>
 
-          <!-- Tabela de Lançamentos -->
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -367,14 +342,33 @@
             </div>
           </form>
 
-          <!-- Grade de Categorias -->
           <div id="categoriesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- ==================== ABA 4: INVESTIMENTOS ==================== -->
         <section id="section-investments" class="tab-section hidden space-y-6">
-          <div>
-            <h1 class="text-2xl font-bold tracking-tight">Investimentos</h1>
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Investimentos</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Acompanhe sua carteira com atualização automática da B3 e Cripto (estilo Investidor10).</p>
+            </div>
+
+            <!-- Barra de Controle de Cotação em Tempo Real / Periódico -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span id="quoteSyncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="quoteLastSyncText" class="text-slate-500 dark:text-slate-400 font-medium">Aguardando cotações...</span>
+              </div>
+              <select id="quoteRefreshIntervalSelect" title="Frequência de atualização automática" class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="30">Auto: 30 min</option>
+                <option value="60">Auto: 1 hora</option>
+                <option value="0">Manual</option>
+              </select>
+              <button type="button" id="btnRefreshQuotesNow" data-action="refresh-quotes-now" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer">
+                <svg id="refreshQuoteIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Atualizar Cotações</span>
+              </button>
+            </div>
           </div>
 
           <!-- 3 Cards de Resumo da Carteira -->
@@ -395,29 +389,60 @@
 
           <!-- Formulário: Cadastrar Novo Investimento -->
           <form id="investmentForm" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold">Cadastrar Novo Investimento</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div class="sm:col-span-2 lg:col-span-2">
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome do Ativo</label>
-                <input type="text" id="invName" required placeholder="Ex: Tesouro Selic 2029, CDB 110%, PETR4..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              </div>
-              <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-semibold">Cadastrar Novo Investimento</h2>
+              <span id="invAutoQuoteHint" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full hidden">
+                Cotação automática ativada para esta classe
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-3">
                 <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Classe / Tipo</label>
                 <select id="invClass" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                  <option value="Renda Fixa">Renda Fixa</option>
-                  <option value="Tesouro">Tesouro</option>
-                  <option value="Ações">Ações</option>
-                  <option value="FIIs">FIIs</option>
-                  <option value="Cripto">Cripto</option>
-                  <option value="Outros">Outros</option>
+                  <option value="Ações">Ações (B3 - Auto)</option>
+                  <option value="FIIs">FIIs (B3 - Auto)</option>
+                  <option value="Cripto">Cripto (Auto)</option>
+                  <option value="Renda Fixa">Renda Fixa (Manual)</option>
+                  <option value="Tesouro">Tesouro (Manual)</option>
+                  <option value="Outros">Outros (Manual)</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor Aplicado (R$)</label>
+
+              <!-- Campo Ticker (Ações / FIIs / Cripto) -->
+              <div id="invTickerWrap" class="lg:col-span-3">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Código / Ticker</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="invTicker" placeholder="Ex: PETR4, HGLG11, BTC" class="w-full uppercase rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <button type="button" data-action="lookup-single-ticker" title="Buscar cotação atual do ativo" class="px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold shrink-0 cursor-pointer">
+                    Buscar
+                  </button>
+                </div>
+              </div>
+
+              <div id="invNameWrap" class="lg:col-span-6">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nome do Ativo</label>
+                <input type="text" id="invName" required placeholder="Ex: Petrobras PN, Tesouro Selic 2029..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <!-- Campos de Cotas / Preço Médio (Renda Variável) -->
+              <div id="invQtyWrap" class="lg:col-span-3">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Quantidade (Cotas)</label>
+                <input type="number" id="invQty" step="any" min="0.000001" placeholder="Ex: 100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div id="invAvgPriceWrap" class="lg:col-span-3">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Preço Médio Compra (R$)</label>
+                <input type="number" id="invAvgPrice" step="0.0001" min="0.0001" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Total Aplicado (R$)</label>
                 <input type="number" id="invApplied" required step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Valor Atual (R$)</label>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Saldo Atual (R$)</label>
                 <input type="number" id="invCurrent" required step="0.01" min="0" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
             </div>
@@ -458,17 +483,22 @@
             </div>
           </div>
 
-          <!-- Tabela de Ativos -->
+          <!-- Tabela de Ativos Estilo Investidor10 -->
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-            <h2 class="text-base font-semibold mb-4">Meus Ativos</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-semibold">Meus Ativos</h2>
+              <span class="text-xs text-slate-400">Ativos com Ticker atualizam automaticamente pela cotação da bolsa</span>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <th class="py-3 px-2 font-semibold">Ativo</th>
                     <th class="py-3 px-2 font-semibold">Classe</th>
+                    <th class="py-3 px-2 font-semibold text-right">Qtd / P. Médio</th>
+                    <th class="py-3 px-2 font-semibold text-right">Cotação Atual</th>
                     <th class="py-3 px-2 font-semibold text-right">Aplicado</th>
-                    <th class="py-3 px-2 font-semibold text-right">Atual</th>
+                    <th class="py-3 px-2 font-semibold text-right">Saldo Atual</th>
                     <th class="py-3 px-2 font-semibold text-right">Rendimento</th>
                     <th class="py-3 px-2 font-semibold text-right">Ações</th>
                   </tr>
@@ -544,22 +574,6 @@
             <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Observação (opcional)</label>
             <input type="text" id="txNote" placeholder="Detalhes adicionais..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-
-          <!-- Opção de Recorrência Mensal -->
-          <div id="txRecurringWrapper" class="sm:col-span-2 p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-3">
-            <label class="flex items-center gap-2.5 cursor-pointer select-none">
-              <input type="checkbox" id="txIsRecurring" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-              <span class="text-sm font-medium text-indigo-700 dark:text-indigo-300">Repetir todo mês (Fixo / Recorrente)</span>
-            </label>
-            <div id="txRecurringOptions" class="hidden pt-1 space-y-1.5">
-              <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                <span>Lançar automaticamente todo dia</span>
-                <input type="number" id="txRecDay" min="1" max="31" value="5" class="w-16 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-center font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                <span>de cada mês</span>
-              </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Se o dia escolhido ainda não chegou neste mês, o valor entra automaticamente na data.</p>
-            </div>
-          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -604,7 +618,6 @@
         <button type="button" data-action="close-modals" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
       </div>
 
-      <!-- Aviso se Firebase não estiver configurado -->
       <div id="authNotConfiguredBox" class="hidden space-y-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm">
         <p class="font-semibold text-amber-700 dark:text-amber-300">Nuvem ainda não configurada</p>
         <p class="text-xs text-slate-600 dark:text-slate-400">Para usar login/senha e sincronizar entre PC e celular, primeiro cole a configuração do seu projeto gratuito do Firebase.</p>
@@ -613,7 +626,6 @@
         </button>
       </div>
 
-      <!-- Painel Logado -->
       <div id="authLoggedBox" class="hidden space-y-4">
         <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-sm">
           <p class="text-xs text-slate-500 dark:text-slate-400">Conectado como:</p>
@@ -624,7 +636,6 @@
         </button>
       </div>
 
-      <!-- Formulário Login / Cadastro -->
       <div id="authFormBox" class="space-y-4">
         <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
           <button type="button" id="tabAuthLogin" data-action="set-auth-mode" data-mode="login" class="py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Entrar</button>
@@ -648,7 +659,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL GENÉRICO (APORTE / RESGATE / ATUALIZAR / CONFIRMAR) ==================== -->
+  <!-- ==================== MODAL GENÉRICO ==================== -->
   <div id="genericModal" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -665,7 +676,7 @@
     <div id="toastContent" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-emerald-600"></div>
   </div>
 
-  <!-- ==================== SCRIPT PRINCIPAL (PADRÃO, SEM TYPE=MODULE) ==================== -->
+  <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     (function () {
       'use strict';
@@ -689,14 +700,19 @@
         transactions: [],
         categories: DEFAULT_CATEGORIES.slice(),
         investments: [],
-        recurrences: [],
-        theme: 'dark'
+        theme: 'dark',
+        quoteSettings: {
+          intervalMinutes: 30,
+          lastSyncAt: null
+        }
       };
 
       var activeTab = 'dashboard';
       var charts = { expense: null, monthly: null, allocation: null, evolution: null };
       var cloud = { configured: false, auth: null, db: null, user: null, unsub: null };
       var toastTimer = null;
+      var quotePollTimer = null;
+      var isFetchingQuotes = false;
 
       // =========================================================================
       // UTILITÁRIOS
@@ -706,11 +722,24 @@
         return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       }
 
+      function formatQty(value) {
+        var num = Number(value) || 0;
+        return num.toLocaleString('pt-BR', { maximumFractionDigits: 6 });
+      }
+
       function formatDateBR(isoDate) {
         if (!isoDate) return '-';
         var parts = String(isoDate).split('-');
         if (parts.length !== 3) return isoDate;
         return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function formatTimeHHMM(ts) {
+        if (!ts) return '';
+        var d = new Date(ts);
+        var h = String(d.getHours()).padStart(2, '0');
+        var m = String(d.getMinutes()).padStart(2, '0');
+        return h + ':' + m;
       }
 
       function getTodayISO() {
@@ -798,6 +827,285 @@
       }
 
       // =========================================================================
+      // MOTOR DE COTAÇÕES DA BOLSA (B3 via Brapi + Cripto via AwesomeAPI)
+      // =========================================================================
+      function isMarketAssetClass(assetClass) {
+        return assetClass === 'Ações' || assetClass === 'FIIs' || assetClass === 'Cripto';
+      }
+
+      function normalizeTicker(raw) {
+        return String(raw || '').trim().toUpperCase().replace(/\.SA$/i, '');
+      }
+
+      function fetchSingleMarketQuote(ticker, assetClass) {
+        var clean = normalizeTicker(ticker);
+        if (!clean) return Promise.reject(new Error('Ticker vazio'));
+
+        if (assetClass === 'Cripto') {
+          var coin = clean.replace(/-BRL$/i, '');
+          return fetch('https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(coin) + '-BRL')
+            .then(function (r) {
+              if (!r.ok) throw new Error('Falha ao consultar cripto');
+              return r.json();
+            })
+            .then(function (data) {
+              var key = coin + 'BRL';
+              if (!data || !data[key]) throw new Error('Cripto não encontrada');
+              return {
+                ticker: coin,
+                price: parseFloat(data[key].bid),
+                name: data[key].name ? data[key].name.split('/')[0] : coin,
+                changePct: parseFloat(data[key].pctChange) || 0
+              };
+            });
+        }
+
+        return fetch('https://brapi.dev/api/quote/' + encodeURIComponent(clean))
+          .then(function (r) {
+            if (!r.ok) throw new Error('Ativo não encontrado na B3');
+            return r.json();
+          })
+          .then(function (data) {
+            var res = data && data.results && data.results[0];
+            if (!res || typeof res.regularMarketPrice !== 'number') {
+              throw new Error('Cotação indisponível');
+            }
+            return {
+              ticker: res.symbol || clean,
+              price: res.regularMarketPrice,
+              name: res.shortName || res.longName || clean,
+              changePct: typeof res.regularMarketChangePercent === 'number' ? res.regularMarketChangePercent : 0
+            };
+          });
+      }
+
+      function updateQuoteStatusUI(statusMode) {
+        var dot = document.getElementById('quoteSyncDot');
+        var text = document.getElementById('quoteLastSyncText');
+        var icon = document.getElementById('refreshQuoteIcon');
+        var sel = document.getElementById('quoteRefreshIntervalSelect');
+
+        if (sel && state.quoteSettings) {
+          sel.value = String(state.quoteSettings.intervalMinutes);
+        }
+        if (!dot || !text) return;
+
+        var trackedCount = state.investments.filter(function (i) {
+          return i.ticker && Number(i.quantity) > 0;
+        }).length;
+
+        if (statusMode === 'loading') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+          text.textContent = 'Buscando cotações na bolsa...';
+          if (icon) icon.classList.add('animate-spin');
+          return;
+        }
+
+        if (icon) icon.classList.remove('animate-spin');
+
+        if (statusMode === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          text.textContent = 'Falha ao consultar bolsa';
+          return;
+        }
+
+        if (!trackedCount) {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          text.textContent = 'Nenhum ativo com ticker na carteira';
+          return;
+        }
+
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (state.quoteSettings && state.quoteSettings.lastSyncAt) {
+          text.textContent = 'Bolsa atualizada às ' + formatTimeHHMM(state.quoteSettings.lastSyncAt);
+        } else {
+          text.textContent = trackedCount + ' ativo(s) monitorado(s)';
+        }
+      }
+
+      function refreshAllMarketQuotes(isManual) {
+        if (isFetchingQuotes) return Promise.resolve();
+
+        var b3TickersMap = {};
+        var cryptoCoinsMap = {};
+
+        state.investments.forEach(function (inv) {
+          var t = normalizeTicker(inv.ticker);
+          if (!t || !(Number(inv.quantity) > 0)) return;
+          if (inv.assetClass === 'Cripto') {
+            cryptoCoinsMap[t.replace(/-BRL$/i, '')] = true;
+          } else {
+            b3TickersMap[t] = true;
+          }
+        });
+
+        var b3List = Object.keys(b3TickersMap);
+        var cryptoList = Object.keys(cryptoCoinsMap);
+
+        if (!b3List.length && !cryptoList.length) {
+          updateQuoteStatusUI('idle');
+          if (isManual) {
+            showToast('Cadastre uma Ação, FII ou Cripto com ticker para atualizar.', 'error');
+          }
+          return Promise.resolve();
+        }
+
+        isFetchingQuotes = true;
+        updateQuoteStatusUI('loading');
+
+        var priceMap = {};
+        var tasks = [];
+
+        // 1. Consulta B3 em lote (uma única requisição para economizar consumo)
+        if (b3List.length) {
+          var b3Url = 'https://brapi.dev/api/quote/' + encodeURIComponent(b3List.join(','));
+          tasks.push(
+            fetch(b3Url)
+              .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+              })
+              .then(function (data) {
+                if (data && Array.isArray(data.results)) {
+                  data.results.forEach(function (item) {
+                    if (item && item.symbol && typeof item.regularMarketPrice === 'number') {
+                      priceMap[normalizeTicker(item.symbol)] = {
+                        price: item.regularMarketPrice,
+                        dayChangePct: typeof item.regularMarketChangePercent === 'number' ? item.regularMarketChangePercent : 0
+                      };
+                    }
+                  });
+                }
+              })
+          );
+        }
+
+        // 2. Consulta Criptos em lote
+        if (cryptoList.length) {
+          var pairs = cryptoList.map(function (c) { return c + '-BRL'; }).join(',');
+          tasks.push(
+            fetch('https://economia.awesomeapi.com.br/json/last/' + encodeURIComponent(pairs))
+              .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+              })
+              .then(function (data) {
+                cryptoList.forEach(function (coin) {
+                  var key = coin + 'BRL';
+                  if (data && data[key]) {
+                    priceMap[coin] = {
+                      price: parseFloat(data[key].bid),
+                      dayChangePct: parseFloat(data[key].pctChange) || 0
+                    };
+                  }
+                });
+              })
+          );
+        }
+
+        return Promise.all(tasks)
+          .then(function () {
+            var updatedCount = 0;
+            var nowTs = Date.now();
+
+            state.investments.forEach(function (inv) {
+              var t = normalizeTicker(inv.ticker);
+              if (inv.assetClass === 'Cripto') t = t.replace(/-BRL$/i, '');
+              var quote = priceMap[t];
+
+              if (quote && quote.price > 0 && Number(inv.quantity) > 0) {
+                inv.lastUnitPrice = quote.price;
+                inv.dayChangePct = quote.dayChangePct;
+                inv.current = Number((inv.quantity * quote.price).toFixed(2));
+                inv.lastQuoteAt = nowTs;
+                updatedCount++;
+              }
+            });
+
+            if (updatedCount > 0) {
+              state.quoteSettings.lastSyncAt = nowTs;
+              saveState();
+              renderAll();
+              if (isManual) {
+                showToast('Cotações atualizadas (' + updatedCount + ' ativo' + (updatedCount > 1 ? 's' : '') + ')!');
+              }
+            } else if (isManual) {
+              showToast('Nenhuma cotação retornada para os tickers informados.', 'error');
+            }
+            updateQuoteStatusUI('ok');
+          })
+          .catch(function (err) {
+            console.error('Erro ao atualizar cotações da bolsa:', err);
+            updateQuoteStatusUI('error');
+            if (isManual) {
+              showToast('Não foi possível consultar a bolsa agora. Tente novamente.', 'error');
+            }
+          })
+          .finally(function () {
+            isFetchingQuotes = false;
+          });
+      }
+
+      function scheduleQuoteAutoRefresh() {
+        if (quotePollTimer) {
+          clearInterval(quotePollTimer);
+          quotePollTimer = null;
+        }
+        var mins = Number(state.quoteSettings && state.quoteSettings.intervalMinutes);
+        if (!mins || mins <= 0) return;
+
+        var intervalMs = mins * 60 * 1000;
+        quotePollTimer = setInterval(function () {
+          // Só consome rede se a aba do navegador estiver visível
+          if (!document.hidden) {
+            refreshAllMarketQuotes(false);
+          }
+        }, intervalMs);
+      }
+
+      function syncInvestmentFormFieldsUI() {
+        var cls = document.getElementById('invClass').value;
+        var isMarket = isMarketAssetClass(cls);
+
+        var tickerWrap = document.getElementById('invTickerWrap');
+        var nameWrap = document.getElementById('invNameWrap');
+        var qtyWrap = document.getElementById('invQtyWrap');
+        var avgWrap = document.getElementById('invAvgPriceWrap');
+        var hint = document.getElementById('invAutoQuoteHint');
+        var tickerInput = document.getElementById('invTicker');
+
+        if (isMarket) {
+          tickerWrap.classList.remove('hidden');
+          qtyWrap.classList.remove('hidden');
+          avgWrap.classList.remove('hidden');
+          hint.classList.remove('hidden');
+          nameWrap.className = 'lg:col-span-6';
+          tickerInput.placeholder = cls === 'Cripto' ? 'Ex: BTC, ETH, SOL' : (cls === 'FIIs' ? 'Ex: HGLG11, MXRF11' : 'Ex: PETR4, VALE3, ITUB4');
+        } else {
+          tickerWrap.classList.add('hidden');
+          qtyWrap.classList.add('hidden');
+          avgWrap.classList.add('hidden');
+          hint.classList.add('hidden');
+          nameWrap.className = 'lg:col-span-9';
+        }
+      }
+
+      function recalculateFormFromQtyAndAvg() {
+        var cls = document.getElementById('invClass').value;
+        if (!isMarketAssetClass(cls)) return;
+
+        var qty = parseFloat(document.getElementById('invQty').value);
+        var avg = parseFloat(document.getElementById('invAvgPrice').value);
+        if (qty > 0 && avg > 0) {
+          var total = (qty * avg).toFixed(2);
+          document.getElementById('invApplied').value = total;
+          if (!document.getElementById('invCurrent').dataset.manualEdited) {
+            document.getElementById('invCurrent').value = total;
+          }
+        }
+      }
+
+      // =========================================================================
       // PERSISTÊNCIA LOCAL E SINCRONIZAÇÃO EM NUVEM
       // =========================================================================
       function ensureDefaultCategories() {
@@ -820,8 +1128,13 @@
             if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
             if (Array.isArray(parsed.categories) && parsed.categories.length) state.categories = parsed.categories;
             if (Array.isArray(parsed.investments)) state.investments = parsed.investments;
-            if (Array.isArray(parsed.recurrences)) state.recurrences = parsed.recurrences;
             if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
+            if (parsed.quoteSettings && typeof parsed.quoteSettings === 'object') {
+              state.quoteSettings.intervalMinutes = Number(parsed.quoteSettings.intervalMinutes) >= 0
+                ? Number(parsed.quoteSettings.intervalMinutes)
+                : 30;
+              state.quoteSettings.lastSyncAt = parsed.quoteSettings.lastSyncAt || null;
+            }
           }
         } catch (err) {
           console.error('Erro ao carregar dados locais:', err);
@@ -842,7 +1155,6 @@
               transactions: state.transactions,
               categories: state.categories,
               investments: state.investments,
-              recurrences: state.recurrences,
               updatedAt: Date.now()
             }, { merge: true }).catch(function (err) {
               console.error('Erro ao sincronizar na nuvem:', err);
@@ -854,7 +1166,7 @@
       }
 
       // =========================================================================
-      // FIREBASE COMPAT (OPCIONAL / SEGURO)
+      // FIREBASE COMPAT
       // =========================================================================
       function updateCloudStatusUI() {
         var badge = document.getElementById('cloudStatusBadge');
@@ -922,7 +1234,6 @@
                   if (Array.isArray(data.transactions)) state.transactions = data.transactions;
                   if (Array.isArray(data.categories) && data.categories.length) state.categories = data.categories;
                   if (Array.isArray(data.investments)) state.investments = data.investments;
-                  if (Array.isArray(data.recurrences)) state.recurrences = data.recurrences;
                   ensureDefaultCategories();
                   saveState(true);
                   renderAll();
@@ -989,120 +1300,6 @@
       }
 
       // =========================================================================
-      // RECORRÊNCIAS MENSAIS (AUTOMÁTICAS)
-      // =========================================================================
-      function processRecurrences(silent) {
-        if (!Array.isArray(state.recurrences) || !state.recurrences.length) return 0;
-
-        var todayISO = getTodayISO();
-        var todayParts = todayISO.split('-');
-        var curY = parseInt(todayParts[0], 10);
-        var curM = parseInt(todayParts[1], 10) - 1;
-        var generatedCount = 0;
-
-        state.recurrences.forEach(function (rec) {
-          if (!rec.active) return;
-          if (!Array.isArray(rec.generatedMonths)) rec.generatedMonths = [];
-
-          var startStr = rec.startDate || todayISO;
-          var sp = startStr.split('-');
-          var y = parseInt(sp[0], 10);
-          var m = parseInt(sp[1], 10) - 1;
-          var dayPref = Math.min(31, Math.max(1, parseInt(rec.dayOfMonth, 10) || 1));
-
-          // Percorre mês a mês desde a data inicial até o mês atual
-          var safety = 0;
-          while ((y < curY || (y === curY && m <= curM)) && safety < 120) {
-            safety++;
-            var ym = y + '-' + String(m + 1).padStart(2, '0');
-            var lastDayOfMonth = new Date(y, m + 1, 0).getDate();
-            var clampedDay = Math.min(dayPref, lastDayOfMonth);
-            var dueISO = ym + '-' + String(clampedDay).padStart(2, '0');
-
-            // Gera apenas se a data de vencimento já chegou e ainda não foi gerada para esse mês
-            if (dueISO <= todayISO && rec.generatedMonths.indexOf(ym) === -1) {
-              var alreadyExists = state.transactions.some(function (t) {
-                return t.recurrenceId === rec.id && t.recurrenceMonth === ym;
-              });
-              if (!alreadyExists) {
-                state.transactions.push({
-                  id: genId('tx'),
-                  type: rec.type,
-                  description: rec.description,
-                  amount: rec.amount,
-                  categoryId: rec.categoryId,
-                  date: dueISO,
-                  note: rec.note || 'Lançamento recorrente mensal',
-                  recurrenceId: rec.id,
-                  recurrenceMonth: ym
-                });
-                generatedCount++;
-              }
-              rec.generatedMonths.push(ym);
-            }
-
-            m++;
-            if (m > 11) {
-              m = 0;
-              y++;
-            }
-          }
-        });
-
-        if (generatedCount > 0) {
-          saveState();
-          if (!silent) {
-            showToast(generatedCount + (generatedCount === 1 ? ' lançamento recorrente gerado!' : ' lançamentos recorrentes gerados!'));
-          }
-        }
-        return generatedCount;
-      }
-
-      function renderRecurrences() {
-        var listEl = document.getElementById('recurringList');
-        var sumEl = document.getElementById('recurringSummary');
-        if (!listEl || !sumEl) return;
-
-        var activeRecs = state.recurrences.filter(function (r) { return r.active; });
-        var recInc = activeRecs.filter(function (r) { return r.type === 'income'; }).reduce(function (s, r) { return s + r.amount; }, 0);
-        var recExp = activeRecs.filter(function (r) { return r.type === 'expense'; }).reduce(function (s, r) { return s + r.amount; }, 0);
-
-        sumEl.innerHTML =
-          '<span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Entradas fixas: ' + formatBRL(recInc) + '</span>' +
-          '<span class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">Saídas fixas: ' + formatBRL(recExp) + '</span>';
-
-        if (!state.recurrences.length) {
-          listEl.innerHTML = '<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhum gasto ou entrada fixa cadastrada. Ao criar um novo lançamento, marque <strong>"Repetir todo mês"</strong>.</div>';
-          return;
-        }
-
-        listEl.innerHTML = state.recurrences.map(function (rec) {
-          var cat = getCategoryById(rec.categoryId);
-          var isInc = rec.type === 'income';
-          return '<div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between gap-3 ' + (rec.active ? '' : 'opacity-60') + '">' +
-            '<div class="min-w-0">' +
-              '<div class="flex items-center gap-2">' +
-                '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:' + escapeHtml(cat.color) + '"></span>' +
-                '<p class="text-sm font-semibold truncate">' + escapeHtml(rec.description) + '</p>' +
-              '</div>' +
-              '<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">' +
-                'Todo dia <strong>' + String(rec.dayOfMonth).padStart(2, '0') + '</strong> • ' + escapeHtml(cat.name) + (rec.active ? '' : ' • <em>Pausado</em>') +
-              '</p>' +
-              '<p class="text-sm font-bold mt-1 ' + (isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
-                (isInc ? '+' : '-') + ' ' + formatBRL(rec.amount) +
-              '</p>' +
-            '</div>' +
-            '<div class="flex flex-col gap-1 shrink-0">' +
-              '<button type="button" data-action="toggle-rec" data-id="' + escapeHtml(rec.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer">' +
-                (rec.active ? 'Pausar' : 'Ativar') +
-              '</button>' +
-              '<button type="button" data-action="delete-rec" data-id="' + escapeHtml(rec.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">Excluir</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      // =========================================================================
       // NAVEGAÇÃO
       // =========================================================================
       function switchTab(tabName) {
@@ -1158,10 +1355,6 @@
       function openTxModal(editId) {
         closeAllModals();
         var title = document.getElementById('txModalTitle');
-        var recWrap = document.getElementById('txRecurringWrapper');
-        var recCheck = document.getElementById('txIsRecurring');
-        var recOpts = document.getElementById('txRecurringOptions');
-        var recDay = document.getElementById('txRecDay');
         document.getElementById('txEditId').value = editId || '';
 
         if (editId) {
@@ -1174,21 +1367,13 @@
           document.getElementById('txDate').value = tx.date;
           document.getElementById('txCategory').value = tx.categoryId;
           document.getElementById('txNote').value = tx.note || '';
-          recWrap.classList.add('hidden');
-          recCheck.checked = false;
-          recOpts.classList.add('hidden');
         } else {
           title.textContent = 'Novo Lançamento';
           setTxType('expense');
-          var today = getTodayISO();
           document.getElementById('txDesc').value = '';
           document.getElementById('txAmount').value = '';
-          document.getElementById('txDate').value = today;
+          document.getElementById('txDate').value = getTodayISO();
           document.getElementById('txNote').value = '';
-          recWrap.classList.remove('hidden');
-          recCheck.checked = false;
-          recOpts.classList.add('hidden');
-          recDay.value = parseInt(today.split('-')[2], 10) || 1;
         }
         document.getElementById('txModal').classList.add('is-open');
       }
@@ -1212,9 +1397,6 @@
         if (prevFilter) filterCat.value = prevFilter;
       }
 
-      // =========================================================================
-      // FILTRO DE PERÍODO (DASHBOARD)
-      // =========================================================================
       function filterTransactionsByPeriod(period) {
         if (period === 'all') return state.transactions.slice();
         var now = new Date();
@@ -1263,7 +1445,6 @@
         document.getElementById('dashInvestments').textContent = formatBRL(totalInv);
         document.getElementById('dashNetWorth').textContent = formatBRL(netWorth);
 
-        // Últimos 5 lançamentos
         var recentEl = document.getElementById('recentTransactionsList');
         var recent = list.slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); }).slice(0, 5);
         if (!recent.length) {
@@ -1293,7 +1474,6 @@
           var textColor = isDark ? '#94a3b8' : '#475569';
           var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
 
-          // 1. Saídas por Categoria
           var expByCat = {};
           list.filter(function (t) { return t.type === 'expense'; }).forEach(function (t) {
             expByCat[t.categoryId] = (expByCat[t.categoryId] || 0) + t.amount;
@@ -1332,7 +1512,6 @@
             });
           }
 
-          // 2. Entradas vs Saídas por Mês
           var monthly = {};
           state.transactions.forEach(function (t) {
             if (!t.date) return;
@@ -1385,7 +1564,6 @@
       }
 
       function renderTransactions() {
-        renderRecurrences();
         var search = (document.getElementById('filterSearch').value || '').toLowerCase();
         var typeF = document.getElementById('filterType').value;
         var catF = document.getElementById('filterCategory').value;
@@ -1414,10 +1592,7 @@
           return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
             '<td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400">' + formatDateBR(tx.date) + '</td>' +
             '<td class="py-3 px-2">' +
-              '<div class="font-medium flex items-center gap-1.5">' +
-                '<span>' + escapeHtml(tx.description) + '</span>' +
-                (tx.recurrenceId ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">↻ Mensal</span>' : '') +
-              '</div>' +
+              '<div class="font-medium">' + escapeHtml(tx.description) + '</div>' +
               (tx.note ? '<div class="text-xs text-slate-400">' + escapeHtml(tx.note) + '</div>' : '') +
             '</td>' +
             '<td class="py-3 px-2 whitespace-nowrap">' +
@@ -1485,24 +1660,46 @@
 
         var tbody = document.getElementById('investmentsTableBody');
         if (!state.investments.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-sm text-slate-400">Nenhum investimento cadastrado ainda.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-sm text-slate-400">Nenhum investimento cadastrado ainda.</td></tr>';
         } else {
           tbody.innerHTML = state.investments.map(function (inv) {
             var diff = inv.current - inv.applied;
             var pct = inv.applied > 0 ? (diff / inv.applied) * 100 : 0;
             var s = diff >= 0 ? '+' : '';
+            var hasTicker = inv.ticker && Number(inv.quantity) > 0;
+            var avgPrice = hasTicker ? (inv.applied / inv.quantity) : 0;
+            var dayPct = typeof inv.dayChangePct === 'number' ? inv.dayChangePct : null;
+
+            var qtyAvgHtml = hasTicker
+              ? '<div class="font-medium">' + formatQty(inv.quantity) + ' un.</div><div class="text-xs text-slate-400">PM: ' + formatBRL(avgPrice) + '</div>'
+              : '<span class="text-xs text-slate-400">—</span>';
+
+            var unitQuoteHtml = hasTicker && inv.lastUnitPrice
+              ? '<div class="font-semibold">' + formatBRL(inv.lastUnitPrice) + '</div>' +
+                (dayPct !== null
+                  ? '<div class="text-[11px] font-medium ' + (dayPct >= 0 ? 'text-emerald-500' : 'text-rose-500') + '">Hoje: ' + (dayPct >= 0 ? '+' : '') + dayPct.toFixed(2).replace('.', ',') + '%</div>'
+                  : '')
+              : '<span class="text-xs text-slate-400">Manual</span>';
+
             return '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">' +
               '<td class="py-3 px-2">' +
-                '<div class="font-medium">' + escapeHtml(inv.name) + '</div>' +
-                '<div class="text-xs text-slate-400">' + formatDateBR(inv.date) + '</div>' +
+                '<div class="flex items-center gap-2">' +
+                  (inv.ticker ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">' + escapeHtml(inv.ticker) + '</span>' : '') +
+                  '<span class="font-medium">' + escapeHtml(inv.name) + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-400 mt-0.5">' + formatDateBR(inv.date) +
+                  (inv.lastQuoteAt ? ' • Cotado às ' + formatTimeHHMM(inv.lastQuoteAt) : '') +
+                '</div>' +
               '</td>' +
               '<td class="py-3 px-2 whitespace-nowrap">' +
                 '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">' + escapeHtml(inv.assetClass) + '</span>' +
               '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap text-right">' + qtyAvgHtml + '</td>' +
+              '<td class="py-3 px-2 whitespace-nowrap text-right">' + unitQuoteHtml + '</td>' +
               '<td class="py-3 px-2 whitespace-nowrap text-right">' + formatBRL(inv.applied) + '</td>' +
               '<td class="py-3 px-2 whitespace-nowrap text-right font-semibold">' + formatBRL(inv.current) + '</td>' +
               '<td class="py-3 px-2 whitespace-nowrap text-right font-medium ' + (diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' +
-                s + formatBRL(diff) + ' <span class="text-xs">(' + s + pct.toFixed(1).replace('.', ',') + '%)</span>' +
+                s + formatBRL(diff) + ' <span class="text-xs">(' + s + pct.toFixed(2).replace('.', ',') + '%)</span>' +
               '</td>' +
               '<td class="py-3 px-2 whitespace-nowrap text-right">' +
                 '<div class="inline-flex items-center gap-1">' +
@@ -1516,13 +1713,12 @@
           }).join('');
         }
 
-        // Gráfico de Alocação e Gráfico de Evolução Patrimonial
+        // Gráficos de Investimentos
         try {
           var isDark = state.theme === 'dark';
           var textColor = isDark ? '#94a3b8' : '#475569';
           var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
 
-          // 1. Alocação por Classe
           var byClass = {};
           state.investments.forEach(function (i) {
             byClass[i.assetClass] = (byClass[i.assetClass] || 0) + i.current;
@@ -1562,7 +1758,6 @@
             });
           }
 
-          // 2. Evolução Patrimonial (acumulado por mês)
           var evoCanvas = document.getElementById('investmentEvolutionChart');
           var evoEmpty = document.getElementById('invEvolutionEmpty');
           if (charts.evolution) { charts.evolution.destroy(); charts.evolution = null; }
@@ -1654,6 +1849,7 @@
 
       function renderAll() {
         populateCategorySelects();
+        updateQuoteStatusUI('idle');
         if (activeTab === 'dashboard') renderDashboard();
         if (activeTab === 'transactions') renderTransactions();
         if (activeTab === 'categories') renderCategories();
@@ -1666,10 +1862,17 @@
       function openAporteModal(id) {
         var inv = state.investments.find(function (i) { return i.id === id; });
         if (!inv) return;
+        var hasTicker = inv.ticker && Number(inv.quantity) > 0;
+        var qtyField = hasTicker
+          ? '<div><label class="block text-xs font-medium mb-1">Quantidade de Cotas Compradas (' + escapeHtml(inv.ticker) + ')</label>' +
+            '<input type="number" id="modalAporteQty" step="any" min="0.000001" placeholder="Ex: 10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
+          : '';
+
         openGenericModal(
           'Novo Aporte — ' + inv.name,
           '<div class="space-y-3">' +
-            '<div><label class="block text-xs font-medium mb-1">Valor do Aporte (R$)</label>' +
+            qtyField +
+            '<div><label class="block text-xs font-medium mb-1">Valor Total do Aporte (R$)</label>' +
             '<input type="number" id="modalAporteVal" step="0.01" min="0.01" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
             '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalAporteDeduct" checked class="w-4 h-4 rounded" />' +
             '<span class="text-xs">Descontar do saldo (saída em Investimentos)</span></label></div>',
@@ -1681,12 +1884,19 @@
       function openResgateModal(id) {
         var inv = state.investments.find(function (i) { return i.id === id; });
         if (!inv) return;
+        var hasTicker = inv.ticker && Number(inv.quantity) > 0;
+        var qtyInfo = hasTicker
+          ? '<p class="text-xs">Posição atual: <strong>' + formatQty(inv.quantity) + ' cotas</strong> (' + formatBRL(inv.current) + ')</p>' +
+            '<div><label class="block text-xs font-medium mb-1">Quantidade de Cotas Vendidas</label>' +
+            '<input type="number" id="modalResgateQty" step="any" min="0.000001" max="' + inv.quantity + '" value="' + inv.quantity + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>'
+          : '<p class="text-xs">Saldo atual do ativo: <strong>' + formatBRL(inv.current) + '</strong></p>';
+
         openGenericModal(
           'Resgatar — ' + inv.name,
           '<div class="space-y-3">' +
-            '<p class="text-xs">Saldo atual do ativo: <strong>' + formatBRL(inv.current) + '</strong></p>' +
-            '<div><label class="block text-xs font-medium mb-1">Valor do Resgate (R$)</label>' +
-            '<input type="number" id="modalResgateVal" step="0.01" min="0.01" max="' + inv.current + '" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            qtyInfo +
+            '<div><label class="block text-xs font-medium mb-1">Valor Recebido no Resgate (R$)</label>' +
+            '<input type="number" id="modalResgateVal" step="0.01" min="0.01" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
             '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="modalResgateCredit" checked class="w-4 h-4 rounded" />' +
             '<span class="text-xs">Creditar no saldo (entrada em Resgate de Investimento)</span></label></div>',
           '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
@@ -1697,10 +1907,25 @@
       function openUpdateInvModal(id) {
         var inv = state.investments.find(function (i) { return i.id === id; });
         if (!inv) return;
+        var hasTicker = inv.ticker && Number(inv.quantity) > 0;
+        var tickerFields = hasTicker
+          ? '<div class="grid grid-cols-2 gap-3">' +
+              '<div><label class="block text-xs font-medium mb-1">Ticker</label>' +
+              '<input type="text" id="modalUpdateTicker" value="' + escapeHtml(inv.ticker) + '" class="w-full uppercase rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm" /></div>' +
+              '<div><label class="block text-xs font-medium mb-1">Quantidade Cotas</label>' +
+              '<input type="number" id="modalUpdateQty" step="any" min="0.000001" value="' + inv.quantity + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-sm" /></div>' +
+            '</div>'
+          : '';
+
         openGenericModal(
-          'Atualizar Valor — ' + inv.name,
-          '<div><label class="block text-xs font-medium mb-1">Novo Valor Atual (R$)</label>' +
-            '<input type="number" id="modalUpdateInvVal" step="0.01" min="0" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>',
+          'Atualizar Ativo — ' + inv.name,
+          '<div class="space-y-3">' +
+            tickerFields +
+            '<div><label class="block text-xs font-medium mb-1">Total Aplicado (R$)</label>' +
+            '<input type="number" id="modalUpdateAppliedVal" step="0.01" min="0" value="' + inv.applied + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+            '<div><label class="block text-xs font-medium mb-1">Valor Atual Total (R$)</label>' +
+            '<input type="number" id="modalUpdateInvVal" step="0.01" min="0" value="' + inv.current + '" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm" /></div>' +
+          '</div>',
           '<button type="button" data-action="close-modals" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 cursor-pointer">Cancelar</button>' +
           '<button type="button" data-action="confirm-inv-update" data-id="' + escapeHtml(id) + '" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Salvar</button>'
         );
@@ -1735,33 +1960,28 @@
           { id: genId('tx'), type: 'expense', description: 'Aluguel e Condomínio', amount: 1850, categoryId: 'cat_obrig', date: y + '-' + m + '-06', note: '' },
           { id: genId('tx'), type: 'expense', description: 'Supermercado', amount: 820, categoryId: 'cat_alim', date: y + '-' + m + '-08', note: '' },
           { id: genId('tx'), type: 'expense', description: 'Assinaturas e Internet', amount: 179.90, categoryId: 'cat_assin', date: y + '-' + m + '-10', note: '' },
-          { id: genId('tx'), type: 'expense', description: 'Aporte: Tesouro Selic 2029', amount: 1000, categoryId: 'cat_invest', date: y + '-' + m + '-11', note: 'Descontado automaticamente' },
+          { id: genId('tx'), type: 'expense', description: 'Aporte: Petrobras PN (PETR4)', amount: 3600, categoryId: 'cat_invest', date: y + '-' + m + '-11', note: 'Descontado automaticamente' },
           { id: genId('tx'), type: 'income', description: 'Projeto Freelance', amount: 900, categoryId: 'cat_freelance', date: y + '-' + m + '-14', note: '' },
           { id: genId('tx'), type: 'income', description: 'Salário Mês Anterior', amount: 5500, categoryId: 'cat_salario', date: py + '-' + pm + '-05', note: '' },
           { id: genId('tx'), type: 'expense', description: 'Despesas Mês Anterior', amount: 2740, categoryId: 'cat_obrig', date: py + '-' + pm + '-08', note: '' }
         ];
 
         state.investments = [
-          { id: genId('inv'), name: 'Tesouro Selic 2029', assetClass: 'Tesouro', applied: 5000, current: 5420, date: py + '-' + pm + '-02' },
-          { id: genId('inv'), name: 'CDB 115% CDI', assetClass: 'Renda Fixa', applied: 3500, current: 3780, date: y + '-' + m + '-03' },
-          { id: genId('inv'), name: 'HGLG11', assetClass: 'FIIs', applied: 2000, current: 2140, date: y + '-' + m + '-07' }
-        ];
-
-        state.recurrences = [
-          { id: genId('rec'), type: 'income', description: 'Salário Mensal', amount: 5500, categoryId: 'cat_salario', dayOfMonth: 5, startDate: y + '-' + m + '-05', active: true, note: 'Salário fixo', generatedMonths: [y + '-' + m] },
-          { id: genId('rec'), type: 'expense', description: 'Aluguel e Condomínio', amount: 1850, categoryId: 'cat_obrig', dayOfMonth: 10, startDate: y + '-' + m + '-10', active: true, note: 'Despesa fixa mensal', generatedMonths: [y + '-' + m] }
+          { id: genId('inv'), ticker: 'PETR4', name: 'Petrobras PN', assetClass: 'Ações', quantity: 100, applied: 3600, current: 3600, date: y + '-' + m + '-11' },
+          { id: genId('inv'), ticker: 'HGLG11', name: 'CSHG Logística FII', assetClass: 'FIIs', quantity: 15, applied: 2350, current: 2350, date: y + '-' + m + '-07' },
+          { id: genId('inv'), name: 'Tesouro Selic 2029', assetClass: 'Tesouro', applied: 5000, current: 5420, date: py + '-' + pm + '-02' }
         ];
 
         saveState();
         renderAll();
-        showToast('Dados de exemplo carregados!');
+        refreshAllMarketQuotes(false);
+        showToast('Dados de exemplo carregados e cotações buscadas!');
       }
 
       // =========================================================================
       // DELEGAÇÃO GLOBAL DE CLIQUES E FORMULÁRIOS
       // =========================================================================
       function bindEvents() {
-        // Delegação de cliques para TODOS os botões data-action
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('[data-action]');
           if (!btn) return;
@@ -1777,6 +1997,44 @@
             toggleMobileSidebar(true);
           } else if (action === 'toggle-theme') {
             toggleTheme();
+          } else if (action === 'refresh-quotes-now') {
+            refreshAllMarketQuotes(true);
+          } else if (action === 'lookup-single-ticker') {
+            var cls = document.getElementById('invClass').value;
+            var ticker = document.getElementById('invTicker').value;
+            if (!ticker.trim()) {
+              showToast('Digite um código/ticker primeiro (ex: PETR4).', 'error');
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = '...';
+            fetchSingleMarketQuote(ticker, cls)
+              .then(function (q) {
+                document.getElementById('invTicker').value = q.ticker;
+                if (!document.getElementById('invName').value.trim()) {
+                  document.getElementById('invName').value = q.name;
+                }
+                var qty = parseFloat(document.getElementById('invQty').value);
+                if (!document.getElementById('invAvgPrice').value) {
+                  document.getElementById('invAvgPrice').value = q.price.toFixed(2);
+                }
+                if (qty > 0) {
+                  var totalNow = (qty * q.price).toFixed(2);
+                  document.getElementById('invCurrent').value = totalNow;
+                  document.getElementById('invCurrent').dataset.manualEdited = '1';
+                  if (!document.getElementById('invApplied').value) {
+                    document.getElementById('invApplied').value = totalNow;
+                  }
+                }
+                showToast(q.ticker + ': ' + formatBRL(q.price));
+              })
+              .catch(function (err) {
+                showToast(err.message || 'Ativo não encontrado.', 'error');
+              })
+              .finally(function () {
+                btn.disabled = false;
+                btn.textContent = 'Buscar';
+              });
           } else if (action === 'open-tx-modal') {
             openTxModal(null);
           } else if (action === 'edit-tx') {
@@ -1793,20 +2051,6 @@
             saveState();
             renderAll();
             showToast('Categoria excluída.');
-          } else if (action === 'toggle-rec') {
-            var recT = state.recurrences.find(function (r) { return r.id === id; });
-            if (recT) {
-              recT.active = !recT.active;
-              if (recT.active) processRecurrences(true);
-              saveState();
-              renderAll();
-              showToast(recT.active ? 'Recorrência ativada!' : 'Recorrência pausada.');
-            }
-          } else if (action === 'delete-rec') {
-            state.recurrences = state.recurrences.filter(function (r) { return r.id !== id; });
-            saveState();
-            renderAll();
-            showToast('Recorrência removida (lançamentos antigos mantidos).');
           } else if (action === 'inv-aporte') {
             openAporteModal(id);
           } else if (action === 'confirm-aporte') {
@@ -1814,13 +2058,31 @@
             var deduct = document.getElementById('modalAporteDeduct').checked;
             var invA = state.investments.find(function (i) { return i.id === id; });
             if (!invA || isNaN(valA) || valA <= 0) return;
-            invA.applied += valA;
-            invA.current += valA;
+
+            var qtyInputA = document.getElementById('modalAporteQty');
+            if (qtyInputA && invA.ticker) {
+              var addQty = parseFloat(qtyInputA.value);
+              if (isNaN(addQty) || addQty <= 0) {
+                showToast('Informe a quantidade de cotas compradas.', 'error');
+                return;
+              }
+              invA.quantity = (Number(invA.quantity) || 0) + addQty;
+              invA.applied += valA;
+              if (invA.lastUnitPrice > 0) {
+                invA.current = Number((invA.quantity * invA.lastUnitPrice).toFixed(2));
+              } else {
+                invA.current += valA;
+              }
+            } else {
+              invA.applied += valA;
+              invA.current += valA;
+            }
+
             if (deduct) {
               state.transactions.push({
                 id: genId('tx'),
                 type: 'expense',
-                description: 'Aporte: ' + invA.name,
+                description: 'Aporte: ' + (invA.ticker ? invA.ticker + ' - ' : '') + invA.name,
                 amount: valA,
                 categoryId: 'cat_invest',
                 date: getTodayISO(),
@@ -1838,17 +2100,39 @@
             var credit = document.getElementById('modalResgateCredit').checked;
             var invR = state.investments.find(function (i) { return i.id === id; });
             if (!invR || isNaN(valR) || valR <= 0) return;
-            var ratio = invR.current > 0 ? Math.min(1, valR / invR.current) : 1;
-            invR.current = Math.max(0, invR.current - valR);
-            invR.applied = Math.max(0, invR.applied * (1 - ratio));
-            if (invR.current <= 0.009) {
-              state.investments = state.investments.filter(function (i) { return i.id !== id; });
+
+            var qtyInputR = document.getElementById('modalResgateQty');
+            if (qtyInputR && invR.ticker && Number(invR.quantity) > 0) {
+              var sellQty = parseFloat(qtyInputR.value);
+              if (isNaN(sellQty) || sellQty <= 0) {
+                showToast('Informe a quantidade de cotas vendidas.', 'error');
+                return;
+              }
+              var ratioQ = Math.min(1, sellQty / invR.quantity);
+              invR.quantity = Math.max(0, invR.quantity - sellQty);
+              invR.applied = Math.max(0, invR.applied * (1 - ratioQ));
+              if (invR.lastUnitPrice > 0) {
+                invR.current = Number((invR.quantity * invR.lastUnitPrice).toFixed(2));
+              } else {
+                invR.current = Math.max(0, invR.current - valR);
+              }
+              if (invR.quantity <= 0.000001) {
+                state.investments = state.investments.filter(function (i) { return i.id !== id; });
+              }
+            } else {
+              var ratio = invR.current > 0 ? Math.min(1, valR / invR.current) : 1;
+              invR.current = Math.max(0, invR.current - valR);
+              invR.applied = Math.max(0, invR.applied * (1 - ratio));
+              if (invR.current <= 0.009) {
+                state.investments = state.investments.filter(function (i) { return i.id !== id; });
+              }
             }
+
             if (credit) {
               state.transactions.push({
                 id: genId('tx'),
                 type: 'income',
-                description: 'Resgate: ' + invR.name,
+                description: 'Resgate: ' + (invR.ticker ? invR.ticker + ' - ' : '') + invR.name,
                 amount: valR,
                 categoryId: 'cat_resgate',
                 date: getTodayISO(),
@@ -1863,13 +2147,25 @@
             openUpdateInvModal(id);
           } else if (action === 'confirm-inv-update') {
             var valU = parseFloat(document.getElementById('modalUpdateInvVal').value);
+            var appU = parseFloat(document.getElementById('modalUpdateAppliedVal').value);
             var invU = state.investments.find(function (i) { return i.id === id; });
             if (!invU || isNaN(valU) || valU < 0) return;
+
             invU.current = valU;
+            if (!isNaN(appU) && appU >= 0) invU.applied = appU;
+
+            var upTicker = document.getElementById('modalUpdateTicker');
+            var upQty = document.getElementById('modalUpdateQty');
+            if (upTicker) invU.ticker = normalizeTicker(upTicker.value);
+            if (upQty) {
+              var qVal = parseFloat(upQty.value);
+              if (qVal > 0) invU.quantity = qVal;
+            }
+
             saveState();
             closeAllModals();
             renderAll();
-            showToast('Valor atualizado!');
+            showToast('Ativo atualizado!');
           } else if (action === 'inv-delete') {
             state.investments = state.investments.filter(function (i) { return i.id !== id; });
             saveState();
@@ -1912,7 +2208,6 @@
           } else if (action === 'execute-clear') {
             state.transactions = [];
             state.investments = [];
-            state.recurrences = [];
             state.categories = DEFAULT_CATEGORIES.slice();
             saveState();
             closeAllModals();
@@ -1923,31 +2218,29 @@
           }
         });
 
+        // Controles de Investimento (Classe, Quantidade, Preço Médio, Intervalo)
+        document.getElementById('invClass').addEventListener('change', syncInvestmentFormFieldsUI);
+        document.getElementById('invQty').addEventListener('input', recalculateFormFromQtyAndAvg);
+        document.getElementById('invAvgPrice').addEventListener('input', recalculateFormFromQtyAndAvg);
+        document.getElementById('invCurrent').addEventListener('input', function () {
+          this.dataset.manualEdited = '1';
+        });
+        document.getElementById('quoteRefreshIntervalSelect').addEventListener('change', function () {
+          state.quoteSettings.intervalMinutes = parseInt(this.value, 10) || 0;
+          saveState();
+          scheduleQuoteAutoRefresh();
+          showToast(
+            state.quoteSettings.intervalMinutes > 0
+              ? 'Atualização automática definida para cada ' + state.quoteSettings.intervalMinutes + ' min.'
+              : 'Atualização automática desativada (modo manual).'
+          );
+        });
+
         // Filtros
         document.getElementById('dashboardPeriodFilter').addEventListener('change', renderDashboard);
         document.getElementById('filterSearch').addEventListener('input', renderTransactions);
         document.getElementById('filterType').addEventListener('change', renderTransactions);
         document.getElementById('filterCategory').addEventListener('change', renderTransactions);
-
-        // Checkbox e dia da recorrência no modal de lançamento
-        document.getElementById('txIsRecurring').addEventListener('change', function (e) {
-          var opts = document.getElementById('txRecurringOptions');
-          if (e.target.checked) {
-            opts.classList.remove('hidden');
-            var dVal = document.getElementById('txDate').value;
-            if (dVal && dVal.split('-').length === 3) {
-              document.getElementById('txRecDay').value = parseInt(dVal.split('-')[2], 10) || 1;
-            }
-          } else {
-            opts.classList.add('hidden');
-          }
-        });
-        document.getElementById('txDate').addEventListener('change', function (e) {
-          var dVal = e.target.value;
-          if (dVal && dVal.split('-').length === 3) {
-            document.getElementById('txRecDay').value = parseInt(dVal.split('-')[2], 10) || 1;
-          }
-        });
 
         // Importar JSON
         document.getElementById('importFileInput').addEventListener('change', function (e) {
@@ -1961,7 +2254,6 @@
               state.transactions = imp.transactions;
               state.categories = Array.isArray(imp.categories) && imp.categories.length ? imp.categories : DEFAULT_CATEGORIES.slice();
               state.investments = Array.isArray(imp.investments) ? imp.investments : [];
-              state.recurrences = Array.isArray(imp.recurrences) ? imp.recurrences : [];
               ensureDefaultCategories();
               saveState();
               renderAll();
@@ -1974,11 +2266,10 @@
           reader.readAsText(file);
         });
 
-        // Formulário Lançamento (Criar/Editar)
+        // Formulário Lançamento
         document.getElementById('txForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var editId = document.getElementById('txEditId').value;
-          var isRecurring = !editId && document.getElementById('txIsRecurring').checked;
           var obj = {
             id: editId || genId('tx'),
             type: document.getElementById('txType').value,
@@ -1993,24 +2284,6 @@
           if (editId) {
             state.transactions = state.transactions.map(function (t) { return t.id === editId ? obj : t; });
             showToast('Lançamento atualizado!');
-          } else if (isRecurring) {
-            var dayOfMonth = Math.min(31, Math.max(1, parseInt(document.getElementById('txRecDay').value, 10) || parseInt(obj.date.split('-')[2], 10) || 1));
-            state.recurrences.push({
-              id: genId('rec'),
-              type: obj.type,
-              description: obj.description,
-              amount: obj.amount,
-              categoryId: obj.categoryId,
-              dayOfMonth: dayOfMonth,
-              startDate: obj.date,
-              active: true,
-              note: obj.note,
-              generatedMonths: []
-            });
-            var generated = processRecurrences(true);
-            showToast(generated > 0
-              ? 'Recorrência salva e lançada no mês!'
-              : 'Recorrência salva! Entrará todo dia ' + String(dayOfMonth).padStart(2, '0') + '.');
           } else {
             state.transactions.push(obj);
             showToast('Lançamento adicionado!');
@@ -2050,20 +2323,36 @@
 
           if (!name || isNaN(applied) || isNaN(current)) return;
 
-          state.investments.push({
+          var isMarket = isMarketAssetClass(assetClass);
+          var ticker = isMarket ? normalizeTicker(document.getElementById('invTicker').value) : '';
+          var qty = isMarket ? parseFloat(document.getElementById('invQty').value) : 0;
+
+          if (isMarket && (!ticker || isNaN(qty) || qty <= 0)) {
+            showToast('Para Ações, FIIs ou Cripto, informe o Ticker e a Quantidade de cotas.', 'error');
+            return;
+          }
+
+          var newInv = {
             id: genId('inv'),
             name: name,
             assetClass: assetClass,
             applied: applied,
             current: current,
             date: date
-          });
+          };
+
+          if (isMarket) {
+            newInv.ticker = ticker;
+            newInv.quantity = qty;
+          }
+
+          state.investments.push(newInv);
 
           if (deduct) {
             state.transactions.push({
               id: genId('tx'),
               type: 'expense',
-              description: 'Investimento: ' + name,
+              description: 'Investimento: ' + (ticker ? ticker + ' - ' : '') + name,
               amount: applied,
               categoryId: 'cat_invest',
               date: date,
@@ -2071,12 +2360,21 @@
             });
           }
 
+          document.getElementById('invTicker').value = '';
           document.getElementById('invName').value = '';
+          document.getElementById('invQty').value = '';
+          document.getElementById('invAvgPrice').value = '';
           document.getElementById('invApplied').value = '';
           document.getElementById('invCurrent').value = '';
+          delete document.getElementById('invCurrent').dataset.manualEdited;
+
           saveState();
           renderAll();
           showToast('Investimento cadastrado!');
+
+          if (isMarket) {
+            refreshAllMarketQuotes(false);
+          }
         });
 
         // Formulário Configurar Nuvem
@@ -2095,7 +2393,7 @@
           }
         });
 
-        // Formulário Auth (Login / Cadastro)
+        // Formulário Auth
         document.getElementById('authForm').addEventListener('submit', function (e) {
           e.preventDefault();
           if (!cloud.auth) {
@@ -2120,16 +2418,24 @@
       }
 
       // =========================================================================
-      // INICIALIZAÇÃO SEGURA
+      // INICIALIZAÇÃO
       // =========================================================================
       function init() {
         loadState();
-        processRecurrences(false);
         document.getElementById('invDate').value = getTodayISO();
+        syncInvestmentFormFieldsUI();
         bindEvents();
         switchTab('dashboard');
         initFirebaseFromStorage();
         updateCloudStatusUI();
+        scheduleQuoteAutoRefresh();
+
+        // Atualiza cotações ao abrir se já houver ativos e tiver passado mais de 15 min
+        var hasTracked = state.investments.some(function (i) { return i.ticker && Number(i.quantity) > 0; });
+        var lastSync = state.quoteSettings && state.quoteSettings.lastSyncAt;
+        if (hasTracked && (!lastSync || (Date.now() - lastSync) > 15 * 60 * 1000)) {
+          refreshAllMarketQuotes(false);
+        }
       }
 
       if (document.readyState === 'loading') {
