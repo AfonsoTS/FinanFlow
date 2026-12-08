@@ -414,7 +414,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-base font-semibold">Cadastrar Novo Investimento</h2>
               <span id="invAutoQuoteHint" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full hidden">
-                Cotação automática ativada para esta classe
+                Saldo calculado automaticamente pela cotação atual na bolsa
               </span>
             </div>
 
@@ -450,11 +450,11 @@
               <!-- Campos de Cotas / Preço Médio (Renda Variável) -->
               <div id="invQtyWrap" class="lg:col-span-3">
                 <label for="invQty" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Quantidade (Cotas)</label>
-                <input type="text" inputmode="decimal" id="invQty" placeholder="Ex: 100" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input type="text" inputmode="decimal" id="invQty" placeholder="Ex: 10" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
               <div id="invAvgPriceWrap" class="lg:col-span-3">
-                <label for="invAvgPrice" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Preço Médio Compra (R$)</label>
+                <label for="invAvgPrice" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Preço Médio Pago (R$)</label>
                 <input type="text" inputmode="decimal" id="invAvgPrice" placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
 
@@ -465,7 +465,8 @@
 
               <div class="lg:col-span-3">
                 <label for="invCurrent" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Saldo Atual (R$)</label>
-                <input type="text" inputmode="decimal" id="invCurrent" required placeholder="0,00" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <input type="text" inputmode="decimal" id="invCurrent" placeholder="Automático pela B3" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <p id="invCurrentMarketHint" class="hidden mt-1 text-[11px] text-indigo-600 dark:text-indigo-400">Atualizado pela cotação atual na bolsa (opcional editar manualmente).</p>
               </div>
             </div>
 
@@ -554,7 +555,6 @@
       </button>
     </nav>
   </div>
-
   <!-- ==================== MODAL: CRIAR / EDITAR LANÇAMENTO ==================== -->
   <div id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle" class="modal-backdrop fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
@@ -713,6 +713,7 @@
       </button>
     </div>
   </div>
+
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
     /**
@@ -784,6 +785,8 @@
       var lastUndoAction = null;
       var lastFocusedEl = null;
       var isInvCurrentManual = false;
+      var latestFormMarketQuote = null;
+      var formQuoteDebounceTimer = null;
       var toastTimer = null;
       var quotePollTimer = null;
       var isFetchingQuotes = false;
@@ -830,13 +833,10 @@
         } else if (hasDot) {
           var partsD = s.split('.');
           if (partsD.length > 2) {
-            // Múltiplos pontos: separadores de milhar (ex.: 12.345.678)
             s = partsD.join('');
           } else if (partsD[1].length === 3) {
-            // Ponto único com exatamente 3 dígitos após ele: separador de milhar (ex.: 1.500)
             s = partsD.join('');
           }
-          // Caso contrário (1 ou 2 dígitos após o ponto, ex.: 150.5 ou 150.50): decimal
         }
 
         var num = Number(s);
@@ -1086,7 +1086,6 @@
         var now = Date.now();
         var discarded = 0;
 
-        // 1. Categorias
         var rawCats = Array.isArray(raw && raw.categories) ? raw.categories : [];
         var validCats = [];
         var seenCatIds = {};
@@ -1110,7 +1109,6 @@
         var catMap = {};
         validCats.forEach(function (c) { catMap[c.id] = c; });
 
-        // 2. Lançamentos
         var rawTxs = Array.isArray(raw && raw.transactions) ? raw.transactions : [];
         var validTxs = [];
         rawTxs.forEach(function (t) {
@@ -1146,7 +1144,6 @@
           });
         });
 
-        // 3. Investimentos
         var rawInvs = Array.isArray(raw && raw.investments) ? raw.investments : [];
         var validInvs = [];
         rawInvs.forEach(function (i) {
@@ -1178,7 +1175,6 @@
           validInvs.push(invObj);
         });
 
-        // 4. Snapshots diários
         var rawSnaps = Array.isArray(raw && raw.snapshots) ? raw.snapshots : [];
         var snapMap = {};
         rawSnaps.forEach(function (s) {
@@ -1397,7 +1393,6 @@
       function fetchB3BatchOrIndividual(b3List, priceMap, errorsOut) {
         if (!b3List.length) return Promise.resolve();
 
-        // Tenta em lote quando houver mais de 1 ticker; fallback 1 a 1 apenas em HTTP 400
         return fetch(buildBrapiUrl(b3List.join(',')))
           .then(function (r) {
             if (!r.ok) {
@@ -1418,12 +1413,10 @@
             }
           })
           .catch(function (batchErr) {
-            // Em 401/403/429 (ou erro de rede / ticker único), não faz fallback 1 a 1
             if (b3List.length === 1 || batchErr.status !== 400) {
               errorsOut.push(batchErr);
               return;
             }
-            // Fallback individual apenas para HTTP 400 (limitação de lote no plano gratuito)
             return Promise.all(b3List.map(function (ticker) {
               return fetch(buildBrapiUrl(ticker))
                 .then(function (r) {
@@ -1529,7 +1522,6 @@
                 inv.quoteStatus = 'ok';
                 updatedCount++;
               } else {
-                // Mantém lastUnitPrice e current anteriores; marca apenas falha na última atualização
                 inv.quoteStatus = 'error';
                 missingCount++;
               }
@@ -1540,7 +1532,6 @@
             if (updatedCount > 0) {
               state.quoteSettings.lastSyncAt = nowTs;
               recordPortfolioSnapshot();
-              // Salva localmente sem disparar escrita desnecessária no Firestore
               saveState(true);
               renderAll();
               updateQuoteStatusUI('ok');
@@ -1580,16 +1571,68 @@
         }, intervalMs);
       }
 
+      function applyMarketQuoteToFormCurrentBalance(quote) {
+        if (!quote || !(quote.price > 0)) return;
+        var qty = parseQuantity(document.getElementById('invQty').value);
+        if (qty > 0) {
+          var totalNowCents = Math.round(qty * quote.price * 100);
+          document.getElementById('invCurrent').value = centsToInputStr(totalNowCents);
+          isInvCurrentManual = false;
+        }
+      }
+
+      function scheduleFormMarketQuoteLookup() {
+        if (formQuoteDebounceTimer) {
+          clearTimeout(formQuoteDebounceTimer);
+          formQuoteDebounceTimer = null;
+        }
+        var cls = document.getElementById('invClass').value;
+        var rawTicker = normalizeTicker(document.getElementById('invTicker').value);
+
+        if (!isMarketAssetClass(cls)) {
+          latestFormMarketQuote = null;
+          return;
+        }
+
+        // Só dispara busca automática quando o ticker tiver formato mínimo plausível (ex.: BTC, PETR4)
+        var minLen = cls === 'Cripto' ? 2 : 5;
+        if (rawTicker.length < minLen) {
+          return;
+        }
+
+        formQuoteDebounceTimer = setTimeout(function () {
+          var currentCls = document.getElementById('invClass').value;
+          var currentTicker = normalizeTicker(document.getElementById('invTicker').value);
+          if (!isMarketAssetClass(currentCls) || currentTicker !== rawTicker) return;
+
+          fetchSingleMarketQuote(currentTicker, currentCls)
+            .then(function (q) {
+              if (normalizeTicker(document.getElementById('invTicker').value) !== rawTicker) return;
+              latestFormMarketQuote = q;
+              if (!document.getElementById('invName').value.trim() && q.name) {
+                document.getElementById('invName').value = q.name;
+              }
+              applyMarketQuoteToFormCurrentBalance(q);
+            })
+            .catch(function () {
+              // Silencioso durante digitação; o botão "Buscar" ou o envio exibem mensagens
+            });
+        }, 450);
+      }
+
       function syncInvestmentFormFieldsUI() {
         var cls = document.getElementById('invClass').value;
         var isMarket = isMarketAssetClass(cls);
         isInvCurrentManual = false;
+        latestFormMarketQuote = null;
 
         var tickerWrap = document.getElementById('invTickerWrap');
         var nameWrap = document.getElementById('invNameWrap');
         var qtyWrap = document.getElementById('invQtyWrap');
         var avgWrap = document.getElementById('invAvgPriceWrap');
         var hint = document.getElementById('invAutoQuoteHint');
+        var currentHint = document.getElementById('invCurrentMarketHint');
+        var currentInput = document.getElementById('invCurrent');
         var tickerInput = document.getElementById('invTicker');
 
         if (isMarket) {
@@ -1597,6 +1640,9 @@
           qtyWrap.classList.remove('hidden');
           avgWrap.classList.remove('hidden');
           hint.classList.remove('hidden');
+          if (currentHint) currentHint.classList.remove('hidden');
+          currentInput.required = false;
+          currentInput.placeholder = 'Automático pela B3';
           nameWrap.className = 'lg:col-span-6';
           tickerInput.placeholder = cls === 'Cripto' ? 'Ex: BTC, ETH, SOL' : (cls === 'FIIs' ? 'Ex: HGLG11, MXRF11' : 'Ex: PETR4, VALE3, ITUB4');
         } else {
@@ -1604,6 +1650,9 @@
           qtyWrap.classList.add('hidden');
           avgWrap.classList.add('hidden');
           hint.classList.add('hidden');
+          if (currentHint) currentHint.classList.add('hidden');
+          currentInput.required = true;
+          currentInput.placeholder = '0,00';
           nameWrap.className = 'lg:col-span-9';
         }
       }
@@ -1616,11 +1665,15 @@
         var avg = parseMoney(document.getElementById('invAvgPrice').value);
         if (qty > 0 && avg > 0) {
           var totalCents = Math.round(qty * avg * 100);
-          var formatted = centsToInputStr(totalCents);
-          document.getElementById('invApplied').value = formatted;
-          if (!isInvCurrentManual) {
-            document.getElementById('invCurrent').value = formatted;
-          }
+          document.getElementById('invApplied').value = centsToInputStr(totalCents);
+        }
+
+        // Atualiza o saldo atual automaticamente pela cotação de mercado se disponível
+        var activeTicker = normalizeTicker(document.getElementById('invTicker').value);
+        if (!isInvCurrentManual && latestFormMarketQuote && qty > 0 && normalizeTicker(latestFormMarketQuote.ticker) === activeTicker) {
+          applyMarketQuoteToFormCurrentBalance(latestFormMarketQuote);
+        } else if (!isInvCurrentManual && qty > 0 && avg > 0 && !document.getElementById('invCurrent').value.trim()) {
+          document.getElementById('invCurrent').value = centsToInputStr(Math.round(qty * avg * 100));
         }
       }
 
@@ -1776,7 +1829,6 @@
           var remoteSig = getSyncSignature(remoteNorm);
           var localSig = getSyncSignature(state);
 
-          // Evita re-render e sobrescrita desnecessária quando dados já são idênticos
           if (remoteSig === localSig || remoteSig === cloud.lastSyncedSig) {
             return;
           }
@@ -2046,7 +2098,6 @@
           return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>';
         }).join('');
 
-        // Preserva a categoria selecionada no modal de lançamento se ainda for válida
         if (prevTxCat && matching.some(function (c) { return c.id === prevTxCat; })) {
           txCat.value = prevTxCat;
         }
@@ -2095,14 +2146,12 @@
         var period = document.getElementById('dashboardPeriodFilter').value;
         var periodList = filterTransactionsByPeriod(period);
 
-        // Saldo Disponível e Patrimônio Total são sempre acumulados (todo o histórico, incluindo transferências)
         var totalAllIn = state.transactions.filter(function (t) { return t.type === 'income'; }).reduce(function (s, t) { return s + t.amount; }, 0);
         var totalAllOut = state.transactions.filter(function (t) { return t.type === 'expense'; }).reduce(function (s, t) { return s + t.amount; }, 0);
         var balance = totalAllIn - totalAllOut;
         var totalInv = state.investments.reduce(function (s, i) { return s + i.current; }, 0);
         var netWorth = balance + totalInv;
 
-        // Entradas e Saídas do período excluem transferências (aportes/resgates)
         var periodIncome = periodList.filter(function (t) { return t.type === 'income' && !t.transfer; }).reduce(function (s, t) { return s + t.amount; }, 0);
         var periodExpense = periodList.filter(function (t) { return t.type === 'expense' && !t.transfer; }).reduce(function (s, t) { return s + t.amount; }, 0);
 
@@ -2146,7 +2195,6 @@
           var textColor = isDark ? '#94a3b8' : '#475569';
           var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
 
-          // Saídas por categoria (exclui transferências/aportes)
           var expByCat = {};
           periodList.filter(function (t) { return t.type === 'expense' && !t.transfer; }).forEach(function (t) {
             expByCat[t.categoryId] = (expByCat[t.categoryId] || 0) + t.amount;
@@ -2185,7 +2233,6 @@
             });
           }
 
-          // Entradas vs Saídas por mês (respeitando filtro de período e excluindo transferências)
           var monthly = {};
           periodList.forEach(function (t) {
             if (!t.date || t.transfer) return;
@@ -2406,13 +2453,11 @@
           }).join('');
         }
 
-        // Gráficos de Investimentos
         try {
           var isDark = state.theme === 'dark';
           var textColor = isDark ? '#94a3b8' : '#475569';
           var gridColor = isDark ? 'rgba(148,163,184,0.1)' : 'rgba(15,23,42,0.06)';
 
-          // 1. Alocação por Classe
           var byClass = {};
           state.investments.forEach(function (i) {
             byClass[i.assetClass] = (byClass[i.assetClass] || 0) + i.current;
@@ -2452,7 +2497,6 @@
             });
           }
 
-          // 2. Evolução Real por Snapshots Diários
           var evoCanvas = document.getElementById('investmentEvolutionChart');
           var evoEmpty = document.getElementById('invEvolutionEmpty');
           if (charts.evolution) { charts.evolution.destroy(); charts.evolution = null; }
@@ -2740,7 +2784,6 @@
       // DELEGAÇÃO GLOBAL DE CLIQUES, TECLADO E FORMULÁRIOS
       // =========================================================================
       function bindEvents() {
-        // Fechar modal com Esc, Enter nos modais genéricos e Focus Trap com Tab
         document.addEventListener('keydown', function (e) {
           var openModal = getOpenModal();
           if (!openModal) return;
@@ -2786,7 +2829,6 @@
           }
         });
 
-        // Fechar modal ao clicar no fundo escuro
         document.querySelectorAll('.modal-backdrop').forEach(function (modal) {
           modal.addEventListener('click', function (e) {
             if (e.target === modal) {
@@ -2796,7 +2838,6 @@
           });
         });
 
-        // Delegação de cliques para TODOS os botões data-action
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('[data-action]');
           if (!btn) return;
@@ -2842,22 +2883,14 @@
             btn.textContent = '...';
             fetchSingleMarketQuote(ticker, cls)
               .then(function (q) {
+                latestFormMarketQuote = q;
                 document.getElementById('invTicker').value = q.ticker;
                 if (!document.getElementById('invName').value.trim()) {
                   document.getElementById('invName').value = q.name;
                 }
                 var qty = parseQuantity(document.getElementById('invQty').value);
-                if (!document.getElementById('invAvgPrice').value.trim()) {
-                  document.getElementById('invAvgPrice').value = q.price.toFixed(2).replace('.', ',');
-                }
                 if (qty > 0) {
-                  var totalNowCents = Math.round(qty * q.price * 100);
-                  var formattedNow = centsToInputStr(totalNowCents);
-                  document.getElementById('invCurrent').value = formattedNow;
-                  isInvCurrentManual = true;
-                  if (!document.getElementById('invApplied').value.trim()) {
-                    document.getElementById('invApplied').value = formattedNow;
-                  }
+                  applyMarketQuoteToFormCurrentBalance(q);
                 }
                 showToast(q.ticker + ': ' + formatUnitPriceBRL(q.price));
               })
@@ -3217,9 +3250,19 @@
           }
         });
 
-        // Controles de Investimento (Classe, Quantidade, Preço Médio, Saldo Atual, Intervalo)
-        document.getElementById('invClass').addEventListener('change', syncInvestmentFormFieldsUI);
-        document.getElementById('invQty').addEventListener('input', recalculateFormFromQtyAndAvg);
+        // Controles de Investimento (Classe, Ticker, Quantidade, Preço Médio, Saldo Atual, Intervalo)
+        document.getElementById('invClass').addEventListener('change', function () {
+          syncInvestmentFormFieldsUI();
+          scheduleFormMarketQuoteLookup();
+        });
+        document.getElementById('invTicker').addEventListener('input', function () {
+          latestFormMarketQuote = null;
+          scheduleFormMarketQuoteLookup();
+        });
+        document.getElementById('invQty').addEventListener('input', function () {
+          recalculateFormFromQtyAndAvg();
+          if (!latestFormMarketQuote) scheduleFormMarketQuoteLookup();
+        });
         document.getElementById('invAvgPrice').addEventListener('input', recalculateFormFromQtyAndAvg);
         document.getElementById('invCurrent').addEventListener('input', function () {
           if (this.value.trim() === '') {
@@ -3356,21 +3399,34 @@
           var name = document.getElementById('invName').value.trim();
           var assetClass = document.getElementById('invClass').value;
           var appliedCents = parseBRLInputToCents(document.getElementById('invApplied').value);
-          var currentCents = parseBRLInputToCents(document.getElementById('invCurrent').value);
+          var rawCurrentStr = document.getElementById('invCurrent').value.trim();
+          var currentCents = parseBRLInputToCents(rawCurrentStr);
           var date = document.getElementById('invDate').value;
           var deduct = document.getElementById('invDeductBalance').checked;
-
-          if (!name || isNaN(appliedCents) || appliedCents <= 0 || isNaN(currentCents) || currentCents < 0 || !isValidISODate(date)) {
-            showToast('Verifique os valores informados (use vírgula ou ponto para decimais).', 'error');
-            return;
-          }
 
           var isMarket = isMarketAssetClass(assetClass);
           var ticker = isMarket ? normalizeTicker(document.getElementById('invTicker').value) : '';
           var qty = isMarket ? parseQuantity(document.getElementById('invQty').value) : 0;
 
+          if (!name || isNaN(appliedCents) || appliedCents <= 0 || !isValidISODate(date)) {
+            showToast('Verifique nome, total aplicado e data (use vírgula ou ponto para decimais).', 'error');
+            return;
+          }
+
           if (isMarket && (!ticker || isNaN(qty) || qty <= 0)) {
             showToast('Para Ações, FIIs ou Cripto, informe o Ticker e a Quantidade de cotas.', 'error');
+            return;
+          }
+
+          // Em ativos de mercado, se o usuário não informou Saldo Atual manualmente e já há cotação, calcula pela cotação atual; caso contrário, cai no total aplicado até a cotação atualizar
+          if (isMarket && (!rawCurrentStr || isNaN(currentCents) || currentCents < 0)) {
+            if (latestFormMarketQuote && latestFormMarketQuote.price > 0 && normalizeTicker(latestFormMarketQuote.ticker) === ticker) {
+              currentCents = Math.round(qty * latestFormMarketQuote.price * 100);
+            } else {
+              currentCents = appliedCents;
+            }
+          } else if (isNaN(currentCents) || currentCents < 0) {
+            showToast('Informe um Saldo Atual válido.', 'error');
             return;
           }
 
@@ -3388,6 +3444,12 @@
           if (isMarket) {
             newInv.ticker = ticker;
             newInv.quantity = qty;
+            if (latestFormMarketQuote && latestFormMarketQuote.price > 0 && normalizeTicker(latestFormMarketQuote.ticker) === ticker) {
+              newInv.lastUnitPrice = latestFormMarketQuote.price;
+              newInv.dayChangePct = latestFormMarketQuote.dayChangePct;
+              newInv.lastQuoteAt = Date.now();
+              newInv.quoteStatus = 'ok';
+            }
           }
 
           state.investments.push(newInv);
@@ -3414,6 +3476,7 @@
           document.getElementById('invApplied').value = '';
           document.getElementById('invCurrent').value = '';
           isInvCurrentManual = false;
+          latestFormMarketQuote = null;
 
           recordPortfolioSnapshot();
           saveState();
